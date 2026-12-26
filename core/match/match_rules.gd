@@ -13,7 +13,8 @@ var sudden_death: bool = false
 func start(ids: Array[int], assigned_teams: Dictionary[int, int], config: MatchSettings) -> bool:
 	if ids.size() < 2 or ids.size() > 4:
 		return false
-	if config.mode == MatchSettings.Mode.TDM:
+	# TDM and Ballistic: balanced 1v1 or 2v2 only.
+	if config.mode != MatchSettings.Mode.FFA:
 		if ids.size() == 3:
 			return false
 		var counts := {1: 0, 2: 0}

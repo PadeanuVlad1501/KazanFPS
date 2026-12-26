@@ -1,7 +1,7 @@
 class_name MatchSettings
 extends Resource
 
-enum Mode { FFA, TDM }
+enum Mode { FFA, TDM, BALLISTIC }
 @export var mode: Mode = Mode.FFA
 @export_range(5, 100, 1) var kill_limit: int = 25
 @export_range(1.0, 10.0, 0.5) var respawn_delay: float = 3.0
@@ -11,3 +11,8 @@ enum Mode { FFA, TDM }
 @export var regeneration_delay: float = 5.0
 @export var regeneration_rate: float = 15.0
 @export var allow_placeholders: bool = true
+## MapRegistry id; empty selects the mode default (see core/match/map_registry.gd).
+@export var map_id: StringName = &""
+
+func is_team_mode() -> bool:
+	return mode != Mode.FFA

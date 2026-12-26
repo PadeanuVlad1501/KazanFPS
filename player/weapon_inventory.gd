@@ -7,6 +7,8 @@ var active_slot: int = 0
 var switch_remaining: float = 0.0
 var context: WeaponContext
 var catalog := WeaponCatalog.new()
+## Ballistic: slots owned this round. Empty = every slot (FFA/TDM unchanged).
+var allowed_slots: Array[int] = []
 
 func initialize(ctx: WeaponContext, initial_slot: int, use_placeholders: bool) -> void:
 	context = ctx
@@ -34,11 +36,28 @@ func get_modifiers() -> WeaponModifiers:
 func try_switch(slot: int) -> bool:
 	if slot == active_slot or switch_remaining > 0.0 or not weapons.has(slot) or context == null or not context.is_active():
 		return false
+	if not allowed_slots.is_empty() and not allowed_slots.has(slot):
+		return false
 	var old := get_active()
 	if old != null:
 		old.unequip()
 	active_slot = slot
 	switch_remaining = SWITCH_COOLDOWN
+	get_active().equip(context)
+	weapon_changed.emit(active_slot, get_modifiers())
+	return true
+
+## Ballistic buy phase only: equip a purchased/starter weapon without starting
+## the swap lock. Modifiers are replaced atomically via weapon_changed.
+func force_equip(slot: int) -> bool:
+	if not weapons.has(slot) or context == null:
+		return false
+	if slot == active_slot:
+		return true
+	var old := get_active()
+	if old != null:
+		old.unequip()
+	active_slot = slot
 	get_active().equip(context)
 	weapon_changed.emit(active_slot, get_modifiers())
 	return true

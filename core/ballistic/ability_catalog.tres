@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="AbilityCatalog" format=3]
+
+[ext_resource type="Script" path="res://core/ballistic/ability_definition.gd" id="1_addp7"]
+[ext_resource type="Script" path="res://core/ballistic/ability_catalog.gd" id="2_bxhl2"]
+
+[sub_resource type="Resource" id="Resource_suo1t"]
+script = ExtResource("1_addp7")
+id = &"double_jump"
+display_name = "Double jump"
+short_name = "2xJump"
+description = "One extra jump while airborne; resets on landing."
+price = 350
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_k7k4v"]
+script = ExtResource("1_addp7")
+id = &"dash"
+display_name = "Dash"
+short_name = "Dash"
+description = "Directional burst along your movement input."
+price = 400
+active = true
+cooldown = 6.0
+duration = 0.18
+speed = 22.0
+
+[sub_resource type="Resource" id="Resource_23inx"]
+script = ExtResource("1_addp7")
+id = &"wallrun"
+display_name = "Wallrun"
+short_name = "Wallrun"
+description = "Run along marked walls for up to 1.5 s; jump off to wall-jump."
+price = 500
+cooldown = 0.4
+duration = 1.5
+amount = 2.0
+speed = 6.5
+
+[sub_resource type="Resource" id="Resource_axpuv"]
+script = ExtResource("1_addp7")
+id = &"extra_health"
+display_name = "Extra health"
+short_name = "+25HP"
+description = "+25 max HP this round (separate from weapon bonus health)."
+price = 450
+amount = 25.0
+
+[sub_resource type="Resource" id="Resource_cisd0"]
+script = ExtResource("1_addp7")
+id = &"self_revive"
+display_name = "Self revive"
+short_name = "Revive"
+description = "Once per round: lethal damage downs you; survive a 5 s channel to stand with 30 HP."
+price = 1800
+duration = 5.0
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_gf5qf"]
+script = ExtResource("1_addp7")
+id = &"kill_reload"
+display_name = "Kill reload"
+short_name = "KillRld"
+description = "Next reload within 5 s of a player kill is 30% faster."
+price = 300
+duration = 5.0
+amount = 0.3
+
+[sub_resource type="Resource" id="Resource_gvytq"]
+script = ExtResource("1_addp7")
+id = &"lifesteal"
+display_name = "Minor lifesteal"
+short_name = "Steal"
+description = "Restore 10 HP after each credited player kill."
+price = 350
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_cc7tm"]
+script = ExtResource("1_addp7")
+id = &"phase_shift"
+display_name = "Phase shift"
+short_name = "Phase"
+description = "2 s invulnerability; no shooting while phased."
+price = 700
+active = true
+cooldown = 25.0
+duration = 2.0
+
+[sub_resource type="Resource" id="Resource_3joqt"]
+script = ExtResource("1_addp7")
+id = &"decoy"
+display_name = "Decoy"
+short_name = "Decoy"
+description = "A harmless copy of you runs straight ahead for 5 s."
+price = 450
+active = true
+cooldown = 20.0
+duration = 5.0
+speed = 7.5
+
+[resource]
+script = ExtResource("2_bxhl2")
+abilities = Array[ExtResource("1_addp7")]([SubResource("Resource_suo1t"), SubResource("Resource_k7k4v"), SubResource("Resource_23inx"), SubResource("Resource_axpuv"), SubResource("Resource_cisd0"), SubResource("Resource_gf5qf"), SubResource("Resource_gvytq"), SubResource("Resource_cc7tm"), SubResource("Resource_3joqt")])

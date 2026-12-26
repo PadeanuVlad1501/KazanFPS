@@ -86,4 +86,10 @@ func refresh(rules: MatchRules) -> void:
 	crosshair.text = "×" if player.hit_marker_left > 0.0 else "+"
 	crosshair.modulate = Color(1.0, 0.8, 0.35) if player.hit_marker_left > 0.0 else Color.WHITE
 	crosshair.visible = hp.alive and rules.active
+	if rules.settings.mode == MatchSettings.Mode.BALLISTIC:
+		# Round/score/respawn text is drawn by BallisticHud (no respawns in Ballistic).
+		right.text = ""
+		center.text = ""
+		crosshair.visible = hp.alive and not hp.downed and rules.active
+		return
 	center.text = "Respawn in %d" % ceili(player.death_left) if not hp.alive and rules.active else ""

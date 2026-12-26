@@ -7,7 +7,7 @@ var rules := MatchRules.new()
 var combat: LocalCombatService
 var players: Dictionary[int, KazanPlayer] = {}
 var respawn_timers: Dictionary[int, float] = {}
-var arena: GrayboxArena
+var arena: MatchArena
 var projectiles: Node3D
 var audio_listener: AudioListener3D
 var movement := MovementSettings.new()
@@ -17,8 +17,9 @@ const COLORS: Array[Color] = [Color(0.28, 0.68, 0.96), Color(0.99, 0.38, 0.27), 
 func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts: Dictionary[int, int], settings: MatchSettings) -> bool:
 	if not registry.all_connected() or not rules.start(registry.slot_ids(), teams, settings):
 		return false
-	arena = GrayboxArena.new()
-	arena.name = "GrayboxArena"
+	arena = _create_arena(settings)
+	if arena == null:
+		return false
 	add_child(arena)
 	projectiles = Node3D.new()
 	projectiles.name = "Projectiles"
@@ -33,7 +34,7 @@ func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts:
 		player.name = "Player%d" % id
 		player.slot_id = id
 		player.team_id = team
-		player.player_color = COLORS[team - 1] if settings.mode == MatchSettings.Mode.TDM else COLORS[id - 1]
+		player.player_color = COLORS[team - 1] if settings.is_team_mode() else COLORS[id - 1]
 		player.input = PlayerInputAdapter.new(registry.get_device(id), movement)
 		player.settings = movement
 		add_child(player)
@@ -54,6 +55,18 @@ func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts:
 		player.died.connect(_on_death)
 	_setup_audio_listener()
 	return true
+
+## Map selection goes through MapRegistry (graybox by default for FFA/TDM).
+func _create_arena(settings: MatchSettings) -> MatchArena:
+	return MapRegistry.create_arena(settings.map_id, settings.mode)
+
+## Whether combat damage should be accepted (used when resuming from pause).
+func damage_window_open() -> bool:
+	return rules.active
+
+## Camera transform for a split-screen tile; Ballistic overrides for spectating.
+func view_transform(slot: int) -> Transform3D:
+	return players[slot].aim.global_transform
 
 func _setup_audio_listener() -> void:
 	# One couch mix, not one duplicate listener per split-screen camera.

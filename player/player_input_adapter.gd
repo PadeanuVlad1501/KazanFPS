@@ -13,6 +13,8 @@ var right: Vector2 = Vector2.ZERO
 var mouse_delta: Vector2 = Vector2.ZERO
 var keys: Dictionary = {}
 var pending: InputFrame = InputFrame.new()
+## Ballistic ability/shop edges; unused (and harmless) in FFA/TDM.
+var extras_pending: AbilityInputFrame = AbilityInputFrame.new()
 
 func _init(id: int = DeviceRegistry.UNBOUND, tuning: MovementSettings = null) -> void:
 	if tuning != null:
@@ -64,10 +66,18 @@ func feed(event: InputEvent) -> void:
 			JOY_BUTTON_X: pending.reload_pressed = true
 			JOY_BUTTON_RIGHT_STICK: pending.crouch_pressed = true
 			JOY_BUTTON_START: pending.pause_pressed = true
-			JOY_BUTTON_DPAD_UP: pending.select_slot = 1
+			JOY_BUTTON_DPAD_UP:
+				pending.select_slot = 1
+				extras_pending.shop_up = true
 			JOY_BUTTON_DPAD_RIGHT: pending.select_slot = 2
-			JOY_BUTTON_DPAD_DOWN: pending.select_slot = 3
+			JOY_BUTTON_DPAD_DOWN:
+				pending.select_slot = 3
+				extras_pending.shop_down = true
 			JOY_BUTTON_DPAD_LEFT: pending.select_slot = 4
+			JOY_BUTTON_LEFT_SHOULDER: extras_pending.ability_1_pressed = true
+			JOY_BUTTON_RIGHT_SHOULDER: extras_pending.ability_2_pressed = true
+			JOY_BUTTON_Y: extras_pending.shop_buy = true
+			JOY_BUTTON_B: extras_pending.shop_swap = true
 	elif device == DeviceRegistry.KEYBOARD:
 		if event is InputEventKey:
 			var key := event as InputEventKey
@@ -83,6 +93,12 @@ func feed(event: InputEvent) -> void:
 				KEY_2: pending.select_slot = 2
 				KEY_3: pending.select_slot = 3
 				KEY_4: pending.select_slot = 4
+				KEY_Q: extras_pending.ability_1_pressed = true
+				KEY_E: extras_pending.ability_2_pressed = true
+				KEY_UP: extras_pending.shop_up = true
+				KEY_DOWN: extras_pending.shop_down = true
+				KEY_F: extras_pending.shop_buy = true
+				KEY_G: extras_pending.shop_swap = true
 		elif event is InputEventMouseMotion:
 			mouse_delta += (event as InputEventMouseMotion).relative
 		elif event is InputEventMouseButton:
@@ -115,11 +131,17 @@ func sample(delta: float) -> InputFrame:
 	mouse_delta = Vector2.ZERO
 	return f
 
+func sample_extras() -> AbilityInputFrame:
+	var extras := extras_pending
+	extras_pending = AbilityInputFrame.new()
+	return extras
+
 func flush() -> void:
 	# A held fire/charge must be released (without a release event) before reuse.
 	block_primary = raw_primary
 	block_secondary = raw_secondary
 	pending = InputFrame.new()
+	extras_pending = AbilityInputFrame.new()
 	mouse_delta = Vector2.ZERO
 
 func rebind(id: int) -> void:
