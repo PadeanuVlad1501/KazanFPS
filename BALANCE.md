@@ -15,17 +15,20 @@ The weapon behaviors and 60 s weapon-swap cooldown are requirements in GAME_DESI
 | Regen delay | 5 s after latest actual damage |
 | Regen rate | 15 HP/s, fill base then eligible bonus |
 | Swap cooldown (required) | 60 s |
-| Walk / sprint / crouch | 7 / 11 / 3.5 |
+| Walk / sprint / crouch | 8 / 12.5 / 4 |
 | Reaper walk / sprint / crouch | 14 / 22 / 5.5 |
-| Jump initial upward speed | 6.5 |
-| Gravity | 20 m/s² |
-| Slide duration / reuse delay | 0.55 / 1.2 s |
+| Jump initial upward speed | 7.2 |
+| Gravity | 22 m/s² |
+| Ground acceleration / braking / air acceleration | 75 / 100 / 20 m/s² |
+| Slide duration / reuse delay | 0.65 / 1.2 s |
 | Slide speed | 1.15x equipped sprint cap, then decelerate |
 | Character capsule radius / full height | 0.35 / 1.8 m |
 | Controller deadzone | 0.18 |
 | Controller yaw/pitch max | 220 / 160 deg/s |
 | Controller assist starting strength | 0.25 (0–1) |
 | Assist cone / max distance | 5 degrees / 25 m; visible enemies only |
+
+Playtest iteration: more responsive acceleration/braking, slightly faster movement and jump, slide-to-jump cancellation only with safe standing clearance. Ground acceleration scales with sprint cap for Reaper; its existing weapon-specific speeds and HP are unchanged. Slide cooldown remains 1.2 s; airborne movement is still limited. Values are provisional until human controller playtesting.
 
 Match setup proposed options: kill limit 5–100, time limit off or 1–30 min, respawn 1–10 seconds. Tune for two players before four. Aim assist is gentle rotational slowdown when close to exposed opposing targets, never moves aim automatically at zero stick input.
 
