@@ -1,10 +1,10 @@
 # Architecture and shared contract v0.1
 
-This is a specification, not implemented code. Codex owns the initial contract commit. Both workers must start from that merged baseline; do not independently invent competing player/weapon interfaces.
+The bootstrap implements the shared contracts and test fixtures; production gameplay remains a specification. Codex owns the initial contract commit. Both workers must start from that merged baseline; do not independently invent competing player/weapon interfaces.
 
 ## 1. Stack and technical choices
 
-Godot 4.x stable Standard, GDScript, Compatibility renderer, Windows native. Pin exact installed patch version at bootstrap in README and CI/test commands; do not upgrade mid-sprint. No third-party addons by default; no Blender, Unity, network transport or external backend. Use typed GDScript where helpful, built-in scenes/resources, simple models generated in Godot, and resource-driven settings. Local simulation runs once with a fixed physics tick (initially 60 Hz), independent of render resolution.
+Godot 4.8 stable Standard (`4.8.stable.official.6b1d9928d`), GDScript, Compatibility renderer, Windows native. The exact version is pinned in README; do not upgrade mid-sprint. No third-party addons by default; no Blender, Unity, network transport or external backend. Use typed GDScript where helpful, built-in scenes/resources, simple models generated in Godot, and resource-driven settings. Local simulation runs once with a fixed physics tick (initially 60 Hz), independent of render resolution.
 
 ## 2. Layout and ownership
 
@@ -60,7 +60,7 @@ Menu input exclusively routes UI; never allow a selection to fire a weapon on th
 
 ## 5. Weapon integration contract — frozen before parallel work
 
-Bootstrap creates real parseable stubs in core/contracts/ and a test mock. Exact script paths below are shared; prefer type annotations once both scripts exist, avoid circular class dependencies. No concrete weapon preload in core scripts: discover/register implementation PackedScenes by explicit IDs, use a NullWeapon fallback until the arsenal PR is merged. Both agents can run independently.
+Bootstrap creates real parseable stubs in core/contracts/ and a test mock. Exact script paths below are shared; prefer type annotations once both scripts exist, avoid circular class dependencies. The shipped base context and combat service are inert, fail-closed classes to subclass; the only active damage implementation in bootstrap is explicitly test-only. No concrete weapon preload in core scripts: discover/register implementation PackedScenes by explicit IDs, use a NullWeapon fallback until the arsenal PR is merged. Both agents can run independently.
 
 ### WeaponBase (core/contracts/weapon_base.gd)
 
@@ -78,7 +78,7 @@ Node3D base class instantiated once per slot, per player; weapon scene root exte
 - cancel_actions aborts ongoing reload/charge/ADS, never emits an attack. Do not accumulate cooldown access while dead or paused; resume from clean input. Attack/reload timers use simulation delta; no real-world delayed callbacks that fire after death.
 - get_modifiers returns a fresh immutable-by-convention data snapshot (see below). Non-Reaper returns defaults. No modifying player stats in weapon code.
 - HUD keys required: weapon_id (StringName), ammo (int; -1 no ammo), capacity (int; -1 no ammo), reloading (bool), ads (bool), charge_stage (int 0–3), charge_fraction (float 0–1), can_attack (bool), status_text (String). Optional presentation keys permitted, never required for core logic.
-- Core can read modifiers after equip, and HUD every update. Core owns switching and rejects unavailable selections.
+- Core can read modifiers after equip, and HUD every update. Core owns switching and rejects unavailable selections. The implemented WeaponBase exposes `context: WeaponContext`, `equipped: bool`, `weapon_id: StringName`, and `view_model_path: NodePath` (default `ViewModel`). Override lifecycle methods with `super.equip(ctx)`, `super.unequip()`, `super.cancel_actions()` and `super.reset_for_spawn()` where appropriate; if overriding `_ready()`, call `super._ready()`. Base equip assigns the supplied viewmodel visual layer (core camera cull masks isolate the owners), and base unequip clears the context. Weapon scene children must not independently simulate attacks while unequipped.
 
 ### WeaponModifiers (core/contracts/weapon_modifiers.gd)
 
@@ -125,11 +125,11 @@ For delayed projectiles core provides a shared CombatService (core/contracts/com
 
 ### Registration and weapon data
 
-Slot IDs are stable: 1=reaper, 2=last_stand, 3=moonblade, 4=chimera. Bootstrap declares manifest resource contract in core/contracts/weapon_catalog.gd; Gemini supplies scenes with fixed paths weapons/implementations/{id}.tscn, weapon-specific .tres resources under weapons/data/. Codex registers scenes from paths with ResourceLoader.exists/load after merge; no hard dependencies before then. Each player's selected weapon and all clips are independent instances; no shared mutable Resource state between players. Resource fields hold configurable tuning, immutable while in a running match; copy runtime state to instance fields. Core owns MatchSettings/MovementSettings resources. Keep BALANCE.md consistent with values and document deviations.
+Slot IDs are stable: 1=reaper, 2=last_stand, 3=moonblade, 4=chimera. Bootstrap declares manifest resource contract in core/contracts/weapon_catalog.gd; Gemini supplies scenes with fixed paths weapons/implementations/{id}.tscn, weapon-specific .tres resources under weapons/data/. Codex registers scenes from paths with ResourceLoader.exists/load after merge; no hard dependencies before then. Each player's selected weapon and all clips are independent instances; no shared mutable Resource state between players. Resource fields hold configurable tuning, immutable while in a running match; copy runtime state to instance fields. The implemented catalog exposes `get_weapon_id(slot: int) -> StringName`, `get_scene_path(slot: int) -> String`, and `instantiate_weapon(slot: int) -> WeaponBase` (returns null for invalid slot; a new NullWeapon for a missing/invalid scene). The caller owns/parents each returned node; catalog forces stable slot ID. Visual layer 1 is world, 2–5 player bodies, 6–9 owner-only viewmodels. Core owns MatchSettings/MovementSettings resources. Keep BALANCE.md consistent with values and document deviations.
 
 ## 6. Health, lifecycle, match logic
 
-Core HealthComponent maintains base HP + separate equipped bonus pool, last damage age, alive flag and status. Clamp health, never allow repeated death signal, reset status on spawn. Ship small typed signals, e.g. health_changed(base_hp, bonus_hp), died(victim_id, source_id, weapon_id), score_changed, weapon_changed, match_finished; bootstrap defines actual signatures. Damage authorization checks active match, target alive, valid source ID, teams, self damage policy (off by default), spawn protection. Poison tick does not double-count a kill. Score update and victory check in one path; reject all further damage after match finished.
+Core HealthComponent maintains base HP + separate equipped bonus pool, last damage age, alive flag and status. Clamp health, never allow repeated death signal, reset status on spawn. Ship small typed signals, e.g. health_changed(base_hp, bonus_hp), died(victim_id, source_id, weapon_id), score_changed, weapon_changed, match_finished; production core defines these signals as `health_changed(base_hp: float, bonus_hp: float)`, `died(victim_id: int, source_id: int, weapon_id: StringName)`, `score_changed(player_id: int, score: int)`, `team_score_changed(team_id: int, score: int)`, `weapon_changed(player_id: int, slot: int)`, and `match_finished(winner_id: int)` (FFA winner ID is a slot 1–4, TDM winner ID is a team 1–2, 0 for no winner). They are not yet emitted by the bootstrap mocks. Damage authorization checks active match, target alive, valid source ID, teams, self damage policy (off by default), spawn protection. Poison tick does not double-count a kill. Score update and victory check in one path; reject all further damage after match finished.
 
 Inventory owns active slot, remaining switch time, locks and lifecycle. Advance cooldown in simulation time (not pause); preserve over respawn. On swap cancel old, unequip, replace modifiers, equip new, display HUD. On respawn retain selected weapon and cooldown, reset all mags/charges/poison, initialize health and spawn protection. On new match reset everything. Player movement consumes modifier snapshot, not concrete weapon class.
 

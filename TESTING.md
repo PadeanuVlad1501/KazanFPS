@@ -1,11 +1,11 @@
 # Testing and acceptance
 
-All commands are targets to be implemented at bootstrap, not evidence that tests already exist. Use the same pinned Godot binary/version on both machines. From repository root (PowerShell; Godot executable available as godot or set its full path):
+Bootstrap now implements the commands below and one core contract test suite. Production weapon, device and match tests remain planned; no results are claimed for them. Use the same pinned Godot binary/version on both machines. From repository root (PowerShell; Godot executable available as godot or set its full path):
 
     godot --headless --path . --editor --import
     godot --headless --path . --script res://tests/run_all.gd
 
-Headless runner aggregates core and weapon suites, prints concise failures and exits nonzero on any failure. Missing suites during bootstrap are explicitly reported rather than silently pretending to be tested. If installed executable is named differently, replace godot with the actual path; use the standard editor, not export template. Test scene can be opened in Godot/F6; run lobby with F5. Add stable test fixtures and mock input/physics/damage sinks via contract; avoid extra plugins until needed. Test math/state in isolation plus full player/map integration. Headless doesn't prove GPU rendering or real gamepad mappings.
+Headless runner discovers non-recursive `test_*.gd` scripts in `tests/core/`, `tests/weapons/`, and `tests/integration/`. Each suite extends RefCounted and implements `run(tree: SceneTree) -> Dictionary` returning `{"checks": int, "failures": Array[String]}` (a plain array of messages is also accepted). Keep checks synchronous for this runner. It prints each suite and returns nonzero on failure or invalid/empty runner results. Missing suites during bootstrap are explicitly reported rather than silently pretending to be tested. If installed executable is named differently, replace godot with the actual path; use the standard editor, not export template. Test scene can be opened in Godot/F6; run lobby with F5. Add stable test fixtures and mock input/physics/damage sinks via contract; avoid extra plugins until needed. Test math/state in isolation plus full player/map integration. Headless doesn't prove GPU rendering or real gamepad mappings.
 
 ## Automated regression matrix
 

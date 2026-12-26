@@ -4,7 +4,7 @@ Cel mai joc. credeti-ma pe cuvant babi.
 
 An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed for quick, chaotic couch matches, distinct weapons and potato-friendly graphics.
 
-**Status:** design and implementation plan; the Godot project and playable builds do not exist yet.
+**Status:** bootstrap project and shared weapon contracts implemented; the production gameplay and arsenal are not implemented yet. The initial F5 scene is a diagnostic sandbox, not a playable FPS.
 
 ## Start here
 
@@ -19,11 +19,11 @@ An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed
 
 ## Developer setup (Windows)
 
-1. Install Git for Windows and a stable Godot 4.x **standard** (GDScript, not .NET) editor. Both developers must use the exact same version; bootstrap records it here before parallel development.
+1. Install Git for Windows and the official **Godot 4.8 stable Standard** editor (GDScript, not .NET; exact tested version: `4.8.stable.official.6b1d9928d`). Both developers must use this version for the first implementation sprint. [Official download](https://godotengine.org/download/archive/4.8-stable/).
 2. Clone: `git clone https://github.com/PadeanuVlad1501/KazanFPS.git`.
 3. Open a PowerShell terminal in the clone. No WSL, Unity, Blender, MCP, remote inference or additional service is required.
 4. Follow [ROADMAP.md](ROADMAP.md): Codex bootstraps the shared project and interfaces first. When that commit is merged, create the two worker branches from the same commit.
-5. After bootstrap, open the repository's `project.godot` in Godot (Compatibility renderer) and run the test scene or project with F6/F5. See [TESTING.md](TESTING.md).
+5. Open the repository's `project.godot` in Godot (Compatibility renderer) and run the test scene or project with F6/F5. See [TESTING.md](TESTING.md) and [BOOTSTRAP.md](BOOTSTRAP.md) for the diagnostic, tested commands and agent handoff.
 
 Use feature branches and PRs; no simultaneous edits to core contracts. Do not commit generated caches, exported builds, credentials, or unlicensed assets. Repository visibility is currently public; no license has been selected for the project, so do not imply it is licensed for redistribution.
 
