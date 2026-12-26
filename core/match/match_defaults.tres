@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MatchSettings" load_steps=2 format=3]
+[ext_resource type="Script" path="res://core/match/match_settings.gd" id="1"]
+[resource]
+script = ExtResource("1")
+mode = 0
+kill_limit = 25
+respawn_delay = 3.0
+time_limit = 0.0
+friendly_fire = false
+spawn_protection = 1.0
+regeneration_delay = 5.0
+regeneration_rate = 15.0
+allow_placeholders = true

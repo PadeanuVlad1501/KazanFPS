@@ -4,7 +4,7 @@ Cel mai joc. credeti-ma pe cuvant babi.
 
 An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed for quick, chaotic couch matches, distinct weapons and potato-friendly graphics.
 
-**Status:** bootstrap project and shared weapon contracts implemented; the production gameplay and arsenal are not implemented yet. The initial F5 scene is a diagnostic sandbox, not a playable FPS.
+**Status (core PR):** local lobby, 2–4-player shared-world split-screen, movement, health/damage, match rules and the temporary graybox test arena are implemented. The original arsenal and Foundry are not integrated yet; missing weapon scenes use explicitly labeled development placeholders. See [CORE_GAMEPLAY.md](CORE_GAMEPLAY.md) for controls, verified tests, and remaining work.
 
 ## Start here
 
@@ -23,7 +23,7 @@ An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed
 2. Clone: `git clone https://github.com/PadeanuVlad1501/KazanFPS.git`.
 3. Open a PowerShell terminal in the clone. No WSL, Unity, Blender, MCP, remote inference or additional service is required.
 4. Follow [ROADMAP.md](ROADMAP.md): Codex bootstraps the shared project and interfaces first. When that commit is merged, create the two worker branches from the same commit.
-5. Open the repository's `project.godot` in Godot (Compatibility renderer) and run the test scene or project with F6/F5. See [TESTING.md](TESTING.md) and [BOOTSTRAP.md](BOOTSTRAP.md) for the diagnostic, tested commands and agent handoff.
+5. Open the repository's `project.godot` in Godot (Compatibility renderer) and press F5 for the local match lobby. The original bootstrap diagnostic remains at `tests/core/contract_sandbox.tscn` (F6). See [TESTING.md](TESTING.md), [BOOTSTRAP.md](BOOTSTRAP.md), and [CORE_GAMEPLAY.md](CORE_GAMEPLAY.md).
 
 Use feature branches and PRs; no simultaneous edits to core contracts. Do not commit generated caches, exported builds, credentials, or unlicensed assets. Repository visibility is currently public; no license has been selected for the project, so do not imply it is licensed for redistribution.
 
