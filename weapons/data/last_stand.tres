@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArsenalTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/data/weapon_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+capacity = 5
+damage = 9.0
+recovery = 0.55
+range_m = 35.0
+reload_time = 1.5
+pellets = 5
+boosted_damage = 13.0
+spread = 8.0
+ads_spread = 4.0
+ads_fov = 55.0
+fire_animation = 0.22

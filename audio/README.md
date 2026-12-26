@@ -1,0 +1,3 @@
+# Original weapon audio
+
+All WAVs are original procedural arcade sound effects, generated locally using the bundled `generate_sfx.py` (Python standard library, deterministic seeded noise/frequency sweeps). No recordings, third-party samples or music. Mono PCM, 22.05 kHz, each under one second. The WAVs and Godot import metadata are committed; Python is only needed to regenerate, not to play the game. Weapon scenes have one positional main voice and one quieter feedback voice, both stopped on cancellation, with distance attenuation. Core retains responsibility for eventual master/SFX volume control. No project-wide license is asserted.

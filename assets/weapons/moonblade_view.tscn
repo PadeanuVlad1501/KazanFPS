@@ -1,0 +1,154 @@
+[gd_scene load_steps=16 format=3]
+
+
+[ext_resource type="Script" path="res://assets/weapons/view_model.gd" id="view"]
+
+[ext_resource type="ArrayMesh" path="res://assets/weapons/moon_edge.obj" id="mesh_Blade"]
+
+[ext_resource type="ArrayMesh" path="res://assets/weapons/moon_inlay.obj" id="mesh_EnergyChannel"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.11, 0.15, 0.17, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Hilt"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.24
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.33, 0.39, 0.42, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Pommel"]
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.07
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="BoxMesh" id="mesh_Guard"]
+size = Vector3(0.35, 0.07, 0.12)
+
+
+[sub_resource type="StandardMaterial3D" id="teal"]
+albedo_color = Color(0.24, 0.91, 0.86, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="BoxMesh" id="mesh_GuardTeal"]
+size = Vector3(0.24, 0.035, 0.025)
+
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.71, 0.76, 0.75, 1)
+roughness = 0.84
+
+
+[sub_resource type="StandardMaterial3D" id="flash"]
+albedo_color = Color(1, 0.78, 0.3, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Flash"]
+radius = 0.09
+height = 0.22
+radial_segments = 6
+rings = 2
+
+
+[sub_resource type="StandardMaterial3D" id="charge"]
+albedo_color = Color(0.4, 0.92, 0.88, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Charge"]
+radius = 0.1
+height = 0.23
+radial_segments = 6
+rings = 2
+
+
+[node name="ViewModel" type="Node3D"]
+script = ExtResource("view")
+melee = true
+rest_position = Vector3(0.41, -0.4, -0.73)
+aim_position = Vector3(0, -0.16, -0.49)
+
+
+[node name="Rig" type="Node3D" parent="."]
+
+
+[node name="Hilt" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.1, 0.03)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Hilt")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="Pommel" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.24, 0.03)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Pommel")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="Guard" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.05, 0.03)
+rotation = Vector3(0, 0, 0.13)
+mesh = SubResource("mesh_Guard")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="GuardTeal" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.07, 0.1)
+rotation = Vector3(0, 0, 0.13)
+mesh = SubResource("mesh_GuardTeal")
+material_override = SubResource("teal")
+cast_shadow = 0
+
+
+[node name="Blade" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.08, 0.03)
+rotation = Vector3(0, 0, 0)
+mesh = ExtResource("mesh_Blade")
+material_override = SubResource("edge")
+cast_shadow = 0
+
+
+[node name="EnergyChannel" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.08, 0.03)
+rotation = Vector3(0, 0, 0)
+mesh = ExtResource("mesh_EnergyChannel")
+material_override = SubResource("teal")
+cast_shadow = 0
+
+
+[node name="Flash" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.63, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Flash")
+material_override = SubResource("flash")
+cast_shadow = 0
+visible = false
+
+
+[node name="Charge" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.55, 0.06)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Charge")
+material_override = SubResource("charge")
+cast_shadow = 0
+visible = false

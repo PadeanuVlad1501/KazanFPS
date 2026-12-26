@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArsenalTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/data/weapon_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+damage = 30.0
+recovery = 0.7
+range_m = 6.0
+sweep_angle = 100.0
+poison_duration = 3.0
+poison_dps = 2.0
+bonus_health = 50.0
+walk_speed = 14.0
+sprint_speed = 22.0
+crouch_speed = 5.5
+fire_animation = 0.25
