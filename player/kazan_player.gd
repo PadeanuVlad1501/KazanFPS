@@ -164,11 +164,12 @@ func _physics_process(delta: float) -> void:
 	rotate_y(deg_to_rad(-look.x * settings.yaw_rate * delta))
 	aim.rotation.x = clampf(aim.rotation.x - deg_to_rad(look.y * settings.pitch_rate * delta), deg_to_rad(-85), deg_to_rad(85))
 	var sprint_speed := _speed(mods.sprint_speed_override, settings.sprint_speed)
+	var grounded := is_on_floor()
 	slide_lock = maxf(0.0, slide_lock - delta)
 	if frame.crouch_pressed:
 		if not crouched:
 			crouched = true
-			if frame.sprint_held and is_on_floor() and slide_lock <= 0.0 and frame.move.length() > 0.25:
+			if frame.sprint_held and grounded and slide_lock <= 0.0 and frame.move.length() > 0.25:
 				slide_left = settings.slide_duration
 				slide_lock = settings.slide_reuse
 				slide_direction = (transform.basis * Vector3(frame.move.x, 0.0, -frame.move.y)).normalized()
@@ -177,6 +178,14 @@ func _physics_process(delta: float) -> void:
 			crouched = false
 			slide_left = 0.0
 			_set_height(STAND_HEIGHT)
+	# A slide may be cancelled into a jump only when the standing capsule fits.
+	# Preserve its reuse timer and normal crouch toggle/ceiling rules.
+	if slide_left > 0.0 and grounded and frame.jump_pressed and _can_stand():
+		slide_left = 0.0
+		crouched = false
+		_set_height(STAND_HEIGHT)
+	elif not grounded:
+		slide_left = 0.0
 	var wish := (transform.basis * Vector3(frame.move.x, 0.0, -frame.move.y)).limit_length(1.0)
 	var target_speed := _speed(mods.walk_speed_override, settings.walk_speed)
 	if crouched:
@@ -184,14 +193,22 @@ func _physics_process(delta: float) -> void:
 	elif frame.sprint_held:
 		target_speed = sprint_speed
 	if slide_left > 0.0:
-		slide_left = maxf(0.0, slide_left - delta)
 		wish = slide_direction
 		target_speed = lerpf(target_speed, sprint_speed * 1.15, slide_left / settings.slide_duration)
+		slide_left = maxf(0.0, slide_left - delta)
 	var desired := wish * target_speed
-	var acceleration := settings.acceleration if is_on_floor() else settings.air_acceleration
-	velocity.x = move_toward(velocity.x, desired.x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, desired.z, acceleration * delta)
-	if is_on_floor():
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var acceleration := settings.air_acceleration
+	if grounded:
+		# Vector acceleration keeps diagonals consistent. Scale ground
+		# response for faster loadouts, not their already-defined speed cap.
+		var response_scale := maxf(1.0, sprint_speed / maxf(0.01, settings.sprint_speed))
+		var braking := desired.is_zero_approx() or horizontal.dot(desired) < 0.0
+		acceleration = (settings.braking if braking else settings.acceleration) * response_scale
+	horizontal = horizontal.move_toward(desired, acceleration * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	if grounded:
 		if frame.jump_pressed and not crouched:
 			velocity.y = settings.jump_speed
 		else:

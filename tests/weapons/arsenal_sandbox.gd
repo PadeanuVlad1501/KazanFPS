@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	var recent := "—"
 	if not service.accepted_damage.is_empty():
 		var hit := service.accepted_damage.back() as Dictionary
-		recent = "%s → target %d: %g HP" % [hit["weapon_id"], hit["target_id"], hit["amount"]]
+		recent = "%s → target %d: %.1f HP" % [hit["weapon_id"], hit["target_id"], hit["amount"]]
 	# Keep mock history bounded during long demonstrations.
 	if service.accepted_damage.size() > 200:
 		service.accepted_damage = service.accepted_damage.slice(-100)
