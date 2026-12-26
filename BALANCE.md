@@ -92,3 +92,8 @@ A normal target takes 12 rifle body hits (108 HP) or 2 sniper hits (100 HP); Rea
 - Can each weapon win at its intended range? Does a Reaper sprint actually feel controllable with DS4? Lower speed/adjust acceleration before extending range.
 - Check time-to-kill, hit readability, perceived ADS benefit, charge risk/reward, and whether the one-minute lock creates interesting commitment rather than frustration.
 - Record matchup, settings, approximate FPS and subjective issues; adjust one or two related variables at a time. Don't claim balance from arithmetic alone.
+
+
+## Ballistic mode (provisional, resource-driven)
+
+Values live only in `core/ballistic/ballistic_defaults.tres` (rounds, economy, weapon prices, NPCs) and `core/ballistic/ability_catalog.tres` (ability prices/timings); the full table is in [docs/ballistic.md](docs/ballistic.md). No weapon stat changes: Ballistic reuses the arsenal above unchanged and only prices it (Last Stand free, Moonblade 550, Reaper 650, Chimera 800). Ballistic disables regeneration by default (`regeneration_enabled = false`). Neutral sentries: 60 HP, 12 HP telegraphed bolt (0.8 s wind-up, 1.8 s cooldown, 26 m), 18 m aggro, 4.5 m/s. All untested on hardware.

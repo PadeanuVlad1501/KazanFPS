@@ -25,7 +25,7 @@ func _ready() -> void:
 	feed_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	feed_label.offset_left = -220
 	feed_label.offset_right = 220
-	feed_label.offset_top = 50
+	feed_label.offset_top = 62
 	econ_label = _label(15, HORIZONTAL_ALIGNMENT_RIGHT)
 	econ_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	econ_label.offset_left = -230
@@ -38,7 +38,7 @@ func _ready() -> void:
 	ability_label.offset_top = -52
 	ability_label.offset_bottom = -8
 	ability_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	shop_label = _label(13, HORIZONTAL_ALIGNMENT_LEFT)
+	shop_label = _label(12, HORIZONTAL_ALIGNMENT_LEFT)
 	shop_label.position = Vector2(12, 58)
 	banner = _label(20, HORIZONTAL_ALIGNMENT_CENTER)
 	banner.set_anchors_preset(Control.PRESET_CENTER)
@@ -81,7 +81,7 @@ func refresh() -> void:
 		_:
 			phase_text = "MATCH OVER"
 	var mine: int = s["team"]
-	round_label.text = "ROUND %d · %s\nYOU T%d %d – %d T%d  (first to %d)" % [s["round"], phase_text, mine, wins[mine], wins[3 - mine], 3 - mine, s["rounds_to_win"]]
+	round_label.text = "ROUND %d · %s\nYOU %d – %d OPP  ·  to %d" % [s["round"], phase_text, wins[mine], wins[3 - mine], s["rounds_to_win"]]
 	feed_label.text = "\n".join(s["feed"])
 	var bounty_text := "BOUNTY —"
 	var target: int = s["bounty_target"]
@@ -89,7 +89,7 @@ func refresh() -> void:
 		if s["bounty_claimed"]:
 			bounty_text = "BOUNTY P%d CLAIMED" % target
 		elif not s["bounty_target_alive"] and phase == BallisticRoundRules.Phase.COMBAT:
-			bounty_text = "BOUNTY P%d DOWN (missed)" % target
+			bounty_text = "BOUNTY P%d LOST" % target
 		else:
 			bounty_text = "BOUNTY P%d  +$%d" % [target, s["bounty_reward"]]
 		if not String(s["bounty_reveal"]).is_empty():
@@ -107,13 +107,22 @@ func refresh() -> void:
 	ability_label.text = "  ".join(parts) + ("\n" + " · ".join(passives) if not passives.is_empty() else "")
 	if phase == BallisticRoundRules.Phase.BUY:
 		var lines: PackedStringArray = []
-		var nav := "↑/↓ select · F buy · G swap slots" if keyboard else "D-pad ↑/↓ select · △ buy · ○ swap slots"
-		lines.append("SHOP  " + nav)
+		var nav := "Up/Down · F buy · G swap slots" if keyboard else "Up/Down · Triangle buy · Circle swap"
+		lines.append("SHOP")
 		var items: Array = s["shop_items"]
-		for i in items.size():
+		var cursor: int = s["shop_index"]
+		# Compact 6-row window so the menu fits a 2x2 tile above the weapon HUD.
+		var first := clampi(cursor - 2, 0, maxi(0, items.size() - 6))
+		var last := mini(items.size(), first + 6)
+		if first > 0:
+			lines.append("  ...")
+		for i in range(first, last):
 			var item: Dictionary = items[i]
 			var mark := "OWNED" if item["owned"] else ("$%d" % item["price"])
-			lines.append("%s %s  %s" % [">" if i == s["shop_index"] else " ", item["label"], mark])
+			lines.append("%s %s  %s" % [">" if i == cursor else " ", item["label"], mark])
+		if last < items.size():
+			lines.append("  ...")
+		lines.append(nav)
 		if not String(s["shop_message"]).is_empty():
 			lines.append(String(s["shop_message"]))
 		if not s["in_buy_zone"]:

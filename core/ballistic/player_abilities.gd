@@ -391,6 +391,10 @@ func after_move(frame: InputFrame, delta: float, before: Vector3) -> void:
 		return
 	if not last_wall_normal.is_zero_approx() and normal.dot(last_wall_normal) > 0.7:
 		return
+	# Must be travelling along the wall, not straight into it.
+	var horizontal := Vector3(player.velocity.x, 0.0, player.velocity.z)
+	if (horizontal - normal * horizontal.dot(normal)).length() < 2.0:
+		return
 	wall_normal = normal
 	wallrun_remaining = def.duration
 	wallrun_chain += 1
@@ -413,6 +417,29 @@ func _eligible_wall_normal() -> Vector3:
 		if absf(normal.y) > 0.35:
 			continue
 		if is_wallrun_surface(collision.get_collider()):
+			return Vector3(normal.x, 0.0, normal.z).normalized()
+	return _probe_wall()
+
+
+## Short side/forward rays so a player skimming a wall (not pushing into it)
+## can still attach. Only world geometry (layer 1) tagged as runnable counts.
+func _probe_wall() -> Vector3:
+	if not player.is_inside_tree():
+		return Vector3.ZERO
+	var space := player.get_world_3d().direct_space_state
+	var chest := player.global_position + Vector3.UP * 1.0
+	var basis := player.global_basis
+	var directions: Array[Vector3] = [basis.x, -basis.x, -basis.z]
+	if not wall_normal.is_zero_approx():
+		directions.push_front(-wall_normal)
+	for direction in directions:
+		var flat := Vector3(direction.x, 0.0, direction.z).normalized()
+		var query := PhysicsRayQueryParameters3D.create(chest, chest + flat * (KazanPlayer.RADIUS + 0.35), 1, [player.get_rid()])
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var normal: Vector3 = hit["normal"]
+		if absf(normal.y) <= 0.35 and is_wallrun_surface(hit.get("collider")):
 			return Vector3(normal.x, 0.0, normal.z).normalized()
 	return Vector3.ZERO
 

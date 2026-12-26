@@ -16,6 +16,7 @@ An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed
 - [GEMINI.md](GEMINI.md) — Gemini assignment.
 - [TESTING.md](TESTING.md) — acceptance criteria and manual checks.
 - [ASSETS.md](ASSETS.md) — visual/audio direction and asset rules.
+- [docs/ballistic.md](docs/ballistic.md) — Ballistic mode (rounds, economy, bounty, abilities, neutral NPCs) and the shared map contract.
 
 ## Developer setup (Windows)
 

@@ -20,11 +20,11 @@ func _ready() -> void:
 	nav_region = NavigationRegion3D.new()
 	nav_region.name = "NavigationRegion3D"
 	var nav_mesh := NavigationMesh.new()
-	nav_mesh.parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nav_mesh.geometry_collision_mask = 1
 	nav_mesh.agent_radius = 0.5
-	nav_mesh.agent_height = 1.6
-	nav_mesh.agent_max_climb = 0.35
+	nav_mesh.agent_height = 1.5
+	nav_mesh.agent_max_climb = 0.25
 	nav_region.navigation_mesh = nav_mesh
 	add_child(nav_region)
 	_build_geometry()
