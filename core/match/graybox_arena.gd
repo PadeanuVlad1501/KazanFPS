@@ -1,8 +1,6 @@
 class_name GrayboxArena
-extends Node3D
+extends MatchArena
 ## Temporary core test arena, NOT The Foundry. Original geometric blockout.
-var spawn_points: Array[Transform3D] = []
-var spawn_teams: Array[int] = []
 
 func _ready() -> void:
 	var floor_mat := _material(Color(0.17, 0.21, 0.24))
@@ -34,7 +32,7 @@ func _ready() -> void:
 	for x in [-14.0, 14.0]:
 		for z in [-10.0, -3.0, 3.0, 10.0]:
 			var pos := Vector3(x, 0.08, z)
-			spawn_points.append(Transform3D(Basis.looking_at(Vector3(-x, 0.0, -z).normalized(), Vector3.UP), pos))
+			spawn_points.append(global_transform * Transform3D(Basis.looking_at(Vector3(-x, 0.0, -z).normalized(), Vector3.UP), pos))
 			spawn_teams.append(1 if x < 0 else 2)
 
 func _material(color: Color) -> StandardMaterial3D:

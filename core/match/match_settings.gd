@@ -10,4 +10,6 @@ enum Mode { FFA, TDM }
 @export var spawn_protection: float = 1.0
 @export var regeneration_delay: float = 5.0
 @export var regeneration_rate: float = 15.0
-@export var allow_placeholders: bool = true
+@export var allow_placeholders: bool = false
+## Explicit test-only arena selection. Production lobby always uses The Foundry.
+var use_graybox_fixture: bool = false

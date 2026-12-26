@@ -10,4 +10,4 @@ friendly_fire = false
 spawn_protection = 1.0
 regeneration_delay = 5.0
 regeneration_rate = 15.0
-allow_placeholders = true
+allow_placeholders = false
