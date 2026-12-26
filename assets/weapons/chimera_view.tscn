@@ -1,0 +1,322 @@
+[gd_scene load_steps=30 format=3]
+
+
+[ext_resource type="Script" path="res://assets/weapons/view_model.gd" id="view"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.33, 0.39, 0.42, 1)
+roughness = 0.84
+
+
+[sub_resource type="BoxMesh" id="mesh_Receiver"]
+size = Vector3(0.19, 0.18, 0.48)
+
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.11, 0.15, 0.17, 1)
+roughness = 0.84
+
+
+[sub_resource type="BoxMesh" id="mesh_Foregrip"]
+size = Vector3(0.16, 0.16, 0.29)
+
+
+[sub_resource type="BoxMesh" id="mesh_Butt"]
+size = Vector3(0.15, 0.16, 0.26)
+
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.57, 0.26, 0.12, 1)
+roughness = 0.84
+
+
+[sub_resource type="BoxMesh" id="mesh_ButtPlate"]
+size = Vector3(0.17, 0.19, 0.055)
+
+
+[sub_resource type="BoxMesh" id="mesh_Grip"]
+size = Vector3(0.11, 0.21, 0.13)
+
+
+[sub_resource type="BoxMesh" id="mesh_Magazine"]
+size = Vector3(0.11, 0.26, 0.19)
+
+
+[sub_resource type="BoxMesh" id="mesh_MagBase"]
+size = Vector3(0.12, 0.04, 0.2)
+
+
+[sub_resource type="CylinderMesh" id="mesh_Barrel"]
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.23
+radial_segments = 8
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.71, 0.76, 0.75, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Muzzle"]
+top_radius = 0.067
+bottom_radius = 0.067
+height = 0.09
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.035, 0.045, 0.052, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Bore"]
+top_radius = 0.033
+bottom_radius = 0.033
+height = 0.014
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="BoxMesh" id="mesh_ScopeMount"]
+size = Vector3(0.11, 0.07, 0.22)
+
+
+[sub_resource type="CylinderMesh" id="mesh_ScopeTube"]
+top_radius = 0.064
+bottom_radius = 0.064
+height = 0.26
+radial_segments = 8
+rings = 0
+
+
+[sub_resource type="CylinderMesh" id="mesh_ScopeRing"]
+top_radius = 0.082
+bottom_radius = 0.082
+height = 0.055
+radial_segments = 8
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.16, 0.66, 1, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="CylinderMesh" id="mesh_ScopeLens"]
+top_radius = 0.048
+bottom_radius = 0.048
+height = 0.013
+radial_segments = 8
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="amber"]
+albedo_color = Color(1, 0.52, 0.12, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="BoxMesh" id="mesh_Vent0"]
+size = Vector3(0.015, 0.035, 0.035)
+
+
+[sub_resource type="BoxMesh" id="mesh_Vent1"]
+size = Vector3(0.015, 0.035, 0.035)
+
+
+[sub_resource type="BoxMesh" id="mesh_Vent2"]
+size = Vector3(0.015, 0.035, 0.035)
+
+
+[sub_resource type="StandardMaterial3D" id="flash"]
+albedo_color = Color(1, 0.78, 0.3, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Flash"]
+radius = 0.09
+height = 0.22
+radial_segments = 6
+rings = 2
+
+
+[sub_resource type="StandardMaterial3D" id="charge"]
+albedo_color = Color(0.4, 0.92, 0.88, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Charge"]
+radius = 0.1
+height = 0.23
+radial_segments = 6
+rings = 2
+
+
+[node name="ViewModel" type="Node3D"]
+script = ExtResource("view")
+melee = false
+rest_position = Vector3(0.31, -0.29, -0.54)
+aim_position = Vector3(0, -0.30, -0.43)
+
+
+[node name="Rig" type="Node3D" parent="."]
+
+
+[node name="Receiver" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.015, -0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Receiver")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="Foregrip" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.015, -0.46)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Foregrip")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="Butt" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.035, 0.24)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Butt")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="ButtPlate" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.04, 0.38)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_ButtPlate")
+material_override = SubResource("rust")
+cast_shadow = 0
+
+
+[node name="Grip" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.17, 0.05)
+rotation = Vector3(-0.24, 0, 0)
+mesh = SubResource("mesh_Grip")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="Magazine" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.19, -0.17)
+rotation = Vector3(0.17, 0, 0)
+mesh = SubResource("mesh_Magazine")
+material_override = SubResource("rust")
+cast_shadow = 0
+
+
+[node name="MagBase" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, -0.33, -0.19)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_MagBase")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="Barrel" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.025, -0.67)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Barrel")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="Muzzle" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.025, -0.8)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Muzzle")
+material_override = SubResource("edge")
+cast_shadow = 0
+
+
+[node name="Bore" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.025, -0.85)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Bore")
+material_override = SubResource("black")
+cast_shadow = 0
+
+
+[node name="ScopeMount" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.12, -0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_ScopeMount")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="ScopeTube" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.2, -0.13)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_ScopeTube")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="ScopeRing" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.2, -0.27)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_ScopeRing")
+material_override = SubResource("edge")
+cast_shadow = 0
+
+
+[node name="ScopeLens" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.2, 0.021)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_ScopeLens")
+material_override = SubResource("blue")
+cast_shadow = 0
+
+
+[node name="Vent0" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.086, 0.015, -0.39)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Vent0")
+material_override = SubResource("amber")
+cast_shadow = 0
+
+
+[node name="Vent1" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.086, 0.015, -0.457)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Vent1")
+material_override = SubResource("amber")
+cast_shadow = 0
+
+
+[node name="Vent2" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.086, 0.015, -0.524)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Vent2")
+material_override = SubResource("amber")
+cast_shadow = 0
+
+
+[node name="Flash" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.025, -0.95)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Flash")
+material_override = SubResource("flash")
+cast_shadow = 0
+visible = false
+
+
+[node name="Charge" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0, 0.02, -0.4)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Charge")
+material_override = SubResource("charge")
+cast_shadow = 0
+visible = false

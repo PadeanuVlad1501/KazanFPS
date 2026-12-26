@@ -1,0 +1,179 @@
+[gd_scene load_steps=18 format=3]
+
+
+[ext_resource type="Script" path="res://assets/weapons/view_model.gd" id="view"]
+
+[ext_resource type="ArrayMesh" path="res://assets/weapons/reaper_hook.obj" id="mesh_Hook"]
+
+[ext_resource type="ArrayMesh" path="res://assets/weapons/reaper_inlay.obj" id="mesh_PoisonVein"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.11, 0.15, 0.17, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Haft"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.92
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="rust"]
+albedo_color = Color(0.57, 0.26, 0.12, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Grip"]
+top_radius = 0.043
+bottom_radius = 0.043
+height = 0.31
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.33, 0.39, 0.42, 1)
+roughness = 0.84
+
+
+[sub_resource type="CylinderMesh" id="mesh_Collar"]
+top_radius = 0.054
+bottom_radius = 0.054
+height = 0.13
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="CylinderMesh" id="mesh_Pommel"]
+top_radius = 0.051
+bottom_radius = 0.051
+height = 0.095
+radial_segments = 6
+rings = 0
+
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+albedo_color = Color(0.71, 0.76, 0.75, 1)
+roughness = 0.84
+
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.35, 1, 0.2, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="BoxMesh" id="mesh_GreenCore"]
+size = Vector3(0.055, 0.105, 0.025)
+
+
+[sub_resource type="StandardMaterial3D" id="flash"]
+albedo_color = Color(1, 0.78, 0.3, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Flash"]
+radius = 0.09
+height = 0.22
+radial_segments = 6
+rings = 2
+
+
+[sub_resource type="StandardMaterial3D" id="charge"]
+albedo_color = Color(0.4, 0.92, 0.88, 1)
+roughness = 0.84
+shading_mode = 0
+
+
+[sub_resource type="SphereMesh" id="mesh_Charge"]
+radius = 0.1
+height = 0.23
+radial_segments = 6
+rings = 2
+
+
+[node name="ViewModel" type="Node3D"]
+script = ExtResource("view")
+melee = true
+rest_position = Vector3(0.48, -0.41, -0.7)
+aim_position = Vector3(0, -0.16, -0.49)
+
+
+[node name="Rig" type="Node3D" parent="."]
+
+
+[node name="Haft" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.09, 0.22, 0.02)
+rotation = Vector3(0, 0, -0.18)
+mesh = SubResource("mesh_Haft")
+material_override = SubResource("dark")
+cast_shadow = 0
+
+
+[node name="Grip" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.035, -0.08, 0.02)
+rotation = Vector3(0, 0, -0.18)
+mesh = SubResource("mesh_Grip")
+material_override = SubResource("rust")
+cast_shadow = 0
+
+
+[node name="Collar" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.15, 0.55, 0.02)
+rotation = Vector3(0, 0, -0.18)
+mesh = SubResource("mesh_Collar")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="Pommel" type="MeshInstance3D" parent="Rig"]
+position = Vector3(-0.01, -0.25, 0.02)
+rotation = Vector3(0, 0, -0.18)
+mesh = SubResource("mesh_Pommel")
+material_override = SubResource("metal")
+cast_shadow = 0
+
+
+[node name="Hook" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.17, 0.48, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = ExtResource("mesh_Hook")
+material_override = SubResource("edge")
+cast_shadow = 0
+
+
+[node name="PoisonVein" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.17, 0.48, 0.02)
+rotation = Vector3(0, 0, 0)
+mesh = ExtResource("mesh_PoisonVein")
+material_override = SubResource("green")
+cast_shadow = 0
+
+
+[node name="GreenCore" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.13, 0.52, 0.072)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_GreenCore")
+material_override = SubResource("green")
+cast_shadow = 0
+
+
+[node name="Flash" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.17, 0.54, -0.05)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("mesh_Flash")
+material_override = SubResource("flash")
+cast_shadow = 0
+visible = false
+
+
+[node name="Charge" type="MeshInstance3D" parent="Rig"]
+position = Vector3(0.12, 0.67, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("mesh_Charge")
+material_override = SubResource("charge")
+cast_shadow = 0
+visible = false

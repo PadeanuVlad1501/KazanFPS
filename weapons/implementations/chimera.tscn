@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://weapons/implementations/chimera.gd" id="1"]
+[ext_resource type="Resource" path="res://weapons/data/chimera.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/weapons/chimera_view.tscn" id="3"]
+
+[node name="Chimera" type="Node3D"]
+script = ExtResource("1")
+weapon_id = &"chimera"
+tuning = ExtResource("2")
+
+[node name="ViewModel" parent="." instance=ExtResource("3")]
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+volume_db = -10.0
+unit_size = 3.0
+max_distance = 35.0
+max_polyphony = 1
+
+[node name="FeedbackSound" type="AudioStreamPlayer3D" parent="."]
+volume_db = -14.0
+unit_size = 2.0
+max_distance = 24.0
+max_polyphony = 1
