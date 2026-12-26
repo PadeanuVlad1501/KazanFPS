@@ -55,8 +55,10 @@ func _run() -> void:
 	var p1 := local.players[1]
 	var p2 := local.players[2]
 	_check(game.views.cameras.size() == 2 and game.views.huds.size() == 2, "Two independent viewport cameras and HUDs")
+	_check(local.audio_listener != null and local.audio_listener.is_current() and root.audio_listener_enable_3d, "One active shared 3D listener on main viewport")
 	for cam in game.views.cameras.values():
 		_check(cam.get_viewport().world_3d == local.get_world_3d(), "Each viewport shares authoritative world")
+		_check(not cam.get_viewport().audio_listener_enable_3d, "Split-screen viewport does not duplicate world audio")
 	_check(game.views.cameras[1].cull_mask & 32 != 0 and game.views.cameras[1].cull_mask & 64 == 0 and game.views.cameras[1].cull_mask & 2 == 0, "Camera sees own viewmodel, excludes others and own body")
 	# Grounded crouch/jump state transitions are exercised using the same router.
 	game._input(_button(10, JOY_BUTTON_RIGHT_STICK, true))

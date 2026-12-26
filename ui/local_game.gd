@@ -492,6 +492,7 @@ func _return_lobby() -> void:
 		views.queue_free()
 		views = null
 	if is_instance_valid(match_node):
+		match_node.flush_actions()
 		remove_child(match_node)
 		match_node.queue_free()
 		match_node = null

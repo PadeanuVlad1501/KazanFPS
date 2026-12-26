@@ -54,6 +54,7 @@ func _create_tile(row: HBoxContainer, slot: int) -> void:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(320, 180)
 	viewport.own_world_3d = false
+	viewport.audio_listener_enable_3d = false
 	viewport.world_3d = game_match.get_world_3d()
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.gui_disable_input = true

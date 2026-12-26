@@ -9,6 +9,7 @@ var players: Dictionary[int, KazanPlayer] = {}
 var respawn_timers: Dictionary[int, float] = {}
 var arena: GrayboxArena
 var projectiles: Node3D
+var audio_listener: AudioListener3D
 var movement := MovementSettings.new()
 var _reported_finished: bool = false
 const COLORS: Array[Color] = [Color(0.28, 0.68, 0.96), Color(0.99, 0.38, 0.27), Color(0.48, 0.86, 0.40), Color(0.87, 0.55, 0.94)]
@@ -51,7 +52,32 @@ func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts:
 		player.health.regeneration_rate = settings.regeneration_rate
 		player.initialize(ctx, loadouts.get(id, 2), settings.allow_placeholders, settings.spawn_protection)
 		player.died.connect(_on_death)
+	_setup_audio_listener()
 	return true
+
+func _setup_audio_listener() -> void:
+	# One couch mix, not one duplicate listener per split-screen camera.
+	get_viewport().audio_listener_enable_3d = true
+	audio_listener = AudioListener3D.new()
+	audio_listener.name = "SharedAudioListener"
+	add_child(audio_listener)
+	_update_audio_listener()
+	audio_listener.make_current()
+
+func _process(_delta: float) -> void:
+	_update_audio_listener()
+
+func _update_audio_listener() -> void:
+	if not is_instance_valid(audio_listener):
+		return
+	var center := Vector3.ZERO
+	var count := 0
+	for player in players.values():
+		if is_instance_valid(player) and player.health.alive:
+			center += player.aim.global_position
+			count += 1
+	if count > 0:
+		audio_listener.global_position = center / float(count)
 
 func choose_spawn(player: KazanPlayer) -> int:
 	var best_index := -1
