@@ -1,0 +1,22 @@
+# Godot cache / generated artifacts
+.godot/
+.import/
+.export/
+export/
+exports/
+build/
+builds/
+*.exe
+*.pck
+*.tmp
+# Local editor/config
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# local secrets / credentials
+.env
+.env.*
+!.env.example
+*.local
+# Keep .uid, source .import metadata, project.godot and .tscn/.tres tracked
