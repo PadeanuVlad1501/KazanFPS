@@ -7,7 +7,7 @@ var rules := MatchRules.new()
 var combat: LocalCombatService
 var players: Dictionary[int, KazanPlayer] = {}
 var respawn_timers: Dictionary[int, float] = {}
-var arena: GrayboxArena
+var arena: MatchArena
 var projectiles: Node3D
 var audio_listener: AudioListener3D
 var movement := MovementSettings.new()
@@ -17,8 +17,8 @@ const COLORS: Array[Color] = [Color(0.28, 0.68, 0.96), Color(0.99, 0.38, 0.27), 
 func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts: Dictionary[int, int], settings: MatchSettings) -> bool:
 	if not registry.all_connected() or not rules.start(registry.slot_ids(), teams, settings):
 		return false
-	arena = GrayboxArena.new()
-	arena.name = "GrayboxArena"
+	arena = GrayboxArena.new() if settings.use_graybox_fixture else preload("res://maps/foundry/foundry.tscn").instantiate() as MatchArena
+	arena.name = "GrayboxArena" if settings.use_graybox_fixture else "TheFoundry"
 	add_child(arena)
 	projectiles = Node3D.new()
 	projectiles.name = "Projectiles"
@@ -111,6 +111,13 @@ func choose_spawn(player: KazanPlayer) -> int:
 	return best_index
 
 func _spawn_clear(player: KazanPlayer, point: Vector3) -> bool:
+	# A marker needs a nearby walkable support surface as well as standing
+	# capsule clearance. Reject a misplaced/floating candidate on either map.
+	var space := get_world_3d().direct_space_state
+	var floor_query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * .25, point - Vector3.UP * .30, 1)
+	var floor_hit := space.intersect_ray(floor_query)
+	if floor_hit.is_empty() or (floor_hit["normal"] as Vector3).y < cos(deg_to_rad(30.0)):
+		return false
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = KazanPlayer.RADIUS
 	capsule.height = KazanPlayer.STAND_HEIGHT - 0.02
@@ -119,7 +126,7 @@ func _spawn_clear(player: KazanPlayer, point: Vector3) -> bool:
 	query.transform = Transform3D(Basis.IDENTITY, point + Vector3.UP * (KazanPlayer.STAND_HEIGHT / 2.0))
 	query.collision_mask = 3
 	query.exclude = [player.get_rid()]
-	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return space.intersect_shape(query, 1).is_empty()
 
 func _on_death(victim_id: int, source_id: int, _weapon_id: StringName) -> void:
 	if not rules.active:
