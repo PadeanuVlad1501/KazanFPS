@@ -4,7 +4,7 @@ Cel mai joc. credeti-ma pe cuvant babi.
 
 An original retro 3D arena FPS for 2–4 people sharing one Windows PC. Designed for quick, chaotic couch matches, distinct weapons and potato-friendly graphics.
 
-**Status (core PR):** local lobby, 2–4-player shared-world split-screen, movement, health/damage, match rules and the temporary graybox test arena are implemented. The real arsenal scenes load from the catalog when the arsenal PR is merged; missing scenes use explicitly labeled development placeholders. Foundry and hardware playtesting remain pending. See [CORE_GAMEPLAY.md](CORE_GAMEPLAY.md) for controls, verified tests, and remaining work.
+**Status (integrated sprint):** local 2–4-player split-screen, the real four-weapon arsenal, animated operators and combat HUD, FFA/TDM on The Foundry and Freight District, and Ballistic on Ballistic District are integrated. Graybox and the Ballistic fixture remain labeled test options. Physical controller, audio-output, performance and Windows playtesting remain pending. See [CORE_GAMEPLAY.md](CORE_GAMEPLAY.md), [docs/ballistic.md](docs/ballistic.md) and [TESTING.md](TESTING.md).
 
 ## Start here
 

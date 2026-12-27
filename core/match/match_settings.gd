@@ -10,7 +10,9 @@ enum Mode { FFA, TDM, BALLISTIC }
 @export var spawn_protection: float = 1.0
 @export var regeneration_delay: float = 5.0
 @export var regeneration_rate: float = 15.0
-@export var allow_placeholders: bool = true
+@export var allow_placeholders: bool = false
+## Explicit test-only graybox override for FFA/TDM (legacy core smoke).
+var use_graybox_fixture: bool = false
 ## MapRegistry id; empty selects the mode default (see core/match/map_registry.gd).
 @export var map_id: StringName = &""
 

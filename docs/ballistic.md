@@ -3,12 +3,12 @@
 **Scope (sprint 2026-12-26, Claude Opus 5.5):** Ballistic gameplay, player ability integration, neutral NPCs, economy/bounty, HUD, lobby/mode and map registration. Gemini owns the new maps (`feature/large-maps`); this branch does **not** add or edit any Gemini map file. Godot `4.8.stable.official.6b1d9928d`, GDScript, Compatibility renderer, 60 Hz physics.
 
 > [!IMPORTANT]
-> Production **Ballistic District** and **Freight District** are not on this branch. Ballistic runs on the clearly labeled **Ballistic test fixture (temporary)** until the map PR lands; the lobby lists the production maps as *unavailable* and picks them up automatically (no preload) once `res://maps/ballistic_district.tscn` / `res://maps/freight_district.tscn` exist.
+> Production **Ballistic District** and **Freight District** are integrated. Ballistic defaults to Ballistic District; FFA/TDM default to The Foundry. The labeled fixtures remain available for deterministic tests; map scenes are discovered by path without hard preloads.
 
 ## Run
 
 1. F5 → lobby. Join 2 or 4 devices (Cross / Enter for keyboard). Owner Triangle cycles **FFA → TDM → Ballistic** (or pick *Ballistic (2v2 rounds)* in the Mode list). Square / Team button changes team; Ballistic needs balanced 1v1 or 2v2.
-2. *Map* shows maps registered for the mode. Ballistic: Ballistic District (unavailable until merged) or the test fixture. FFA/TDM: core graybox (default, unchanged), The Foundry and Freight District (both unavailable on this branch).
+2. *Map* shows maps registered for the mode. Ballistic: Ballistic District (default) or the test fixture. FFA/TDM: The Foundry (default), Freight District and the core graybox fixture.
 3. Options (owner) starts. Everyone spawns in their team buy zone with the free **Last Stand**.
 
 ## Rules (provisional defaults, `core/ballistic/ballistic_defaults.tres`)
@@ -101,7 +101,7 @@ New: `core/ballistic/*` (settings + defaults, ability definition/catalog, econom
 ### Shared/core changes and compatibility (all additive; FFA/TDM behaviour unchanged)
 
 - `MatchSettings.Mode.BALLISTIC` appended (FFA = 0, TDM = 1 unchanged), `map_id`, `is_team_mode()`. `MatchRules.start` applies the balanced-team rule to every team mode.
-- `LocalMatch`: `arena` typed `MatchArena` and created via `MapRegistry` (graybox default), team colours for team modes, overridable `damage_window_open()` / `view_transform()`. `GrayboxArena extends MatchArena` — identical to the `feat/integration-map` change so those hunks merge cleanly.
+- `LocalMatch`: `arena` typed `MatchArena` and created via `MapRegistry` (Foundry production default for FFA/TDM), team colours for team modes, overridable `damage_window_open()` / `view_transform()`. `GrayboxArena extends MatchArena` — identical to the `feat/integration-map` change so those hunks merge cleanly.
 - `LocalCombatService`: neutral target IDs (> 100) in `resolve_target_id`, `can_target`, `try_apply_damage`, `melee_query`; `try_apply_npc_damage`; phase-shift invulnerability check.
 - `HealthComponent`: `went_down` / `revived` signals, downed channel, `heal()`; `environmental_death` bypasses revive. Inactive unless `revive_available` is set (Ballistic only).
 - `KazanPlayer`: optional `abilities` hooks (null = old code path), downed movement/visuals. `PlayerInputAdapter.sample_extras()` returns a separate `AbilityInputFrame`; the frozen `InputFrame` contract is untouched. `WeaponInventory.allowed_slots` (empty = all) and `force_equip()`.
@@ -132,9 +132,13 @@ Windowed render check (not a test): 4-player Ballistic at 1280×720, 50 % 3D sca
 
 ## Known limitations / blockers
 
-- Production maps not present; Ballistic District integration is untested beyond the contract (fixture uses the same reader). Freight District registration is availability-checked only.
+- Production maps pass headless lobby, spawn, match and round integration checks. Target hardware and physical-controller playtests remain outstanding.
 - No physical controllers or target laptop tested; all tuning values are provisional.
 - `ArsenalWeapon.scale_active_reload` is a proposed hook in an arsenal-owned file; if rejected, remove it and kill reload becomes a no-op (tests will flag it).
-- Expected merge conflicts: `feat/integration-map` (`local_match.gd` arena creation line, `match_settings.gd` tail, `core_smoke.gd`) and `feat/combat-presentation` (`kazan_player.gd`, `health_component.gd`, `player_hud.gd`). `maps/match_arena.gd` and the `GrayboxArena` hunk are byte-identical to `feat/integration-map`.
+- Integration resolved conflicts in `local_match.gd`, `match_settings.gd`, `kazan_player.gd` and `player_hud.gd`. Foundry stays a direct MatchArena; the production district scenes use SceneArenaHost. Animation, downed/revive pose, combat HUD, health feedback and the shared 3D audio listener are preserved.
 - If the maps PR defines its own `class_name MatchArena`, the duplicate class must be resolved at merge.
 - NPC AI is intentionally simple (no cover use, no strafing); no NPC audio cue beyond the visual telegraph/tracer.
+
+## Integrated production-map smoke
+
+Run `godot --headless --path . --script res://tests/core/run_production_maps_smoke.gd` after import. It exercises Foundry, Freight in FFA and TDM, and Ballistic District through the real lobby and four simulated device IDs, including grounded team spawns, isolated Ballistic state, single audio listener, shop purchase, live weapon audio stream, neutral reward, elimination and round reset. This does not verify audible output on physical speakers.

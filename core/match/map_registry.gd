@@ -51,12 +51,12 @@ static func maps_for_mode(mode: int) -> Array[Dictionary]:
 	return result
 
 
-## FFA/TDM keep the existing graybox default until a production map is reviewed;
+## FFA/TDM keep Foundry as their production default, graybox as a fallback;
 ## Ballistic prefers Ballistic District and falls back to the labeled fixture.
 static func default_map(mode: int) -> StringName:
 	if mode == MatchSettings.Mode.BALLISTIC:
 		return BALLISTIC_DISTRICT if is_available(get_entry(BALLISTIC_DISTRICT)) else BALLISTIC_FIXTURE
-	return GRAYBOX
+	return FOUNDRY if is_available(get_entry(FOUNDRY)) else GRAYBOX
 
 
 static func resolve(id: StringName, mode: int) -> StringName:
@@ -92,6 +92,10 @@ static func create_arena(id: StringName, mode: int) -> MatchArena:
 		var fallback := BALLISTIC_FIXTURE if mode == MatchSettings.Mode.BALLISTIC else GRAYBOX
 		push_warning("Map %s failed to load; using %s" % [resolved, fallback])
 		return create_arena(fallback, mode)
+	# Maps already implementing MatchArena (e.g. Foundry) need no host in FFA/TDM.
+	if root is MatchArena and mode != MatchSettings.Mode.BALLISTIC:
+		root.name = "TheFoundry" if resolved == FOUNDRY else String(resolved).to_pascal_case()
+		return root as MatchArena
 	root.name = String(resolved).to_pascal_case()
 	var host := SceneArenaHost.new()
 	host.name = "MapHost"

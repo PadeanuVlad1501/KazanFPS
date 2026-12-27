@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/maps/freight_preview.gd" id="1"]
+[ext_resource type="PackedScene" path="res://maps/freight_district.tscn" id="2"]
+
+[node name="FreightPreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="FreightDistrict" parent="." instance=ExtResource("2")]
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+current = true
+fov = 65.0
+near = 0.05
+far = 160.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="CanvasLayer"]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 760.0
+offset_bottom = 78.0
+
+[node name="Label" type="Label" parent="CanvasLayer/Panel"]
+layout_mode = 2
+text = "FREIGHT DISTRICT"

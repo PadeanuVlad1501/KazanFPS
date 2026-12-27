@@ -227,13 +227,14 @@ func run(tree: SceneTree) -> Dictionary:
 	var uneven: Dictionary[int, int] = {1: 1, 2: 1, 3: 1, 4: 2}
 	check(not match_rules.start(ids, uneven, ballistic_config) and match_rules.start(ids, paired, ballistic_config), "Uneven 3v1 Ballistic rejected, other 2v2 pairing accepted")
 	check(ballistic_config.is_team_mode() and not MatchSettings.new().is_team_mode(), "FFA stays the only non-team mode")
-	check(MapRegistry.default_map(MatchSettings.Mode.FFA) == MapRegistry.GRAYBOX and MapRegistry.default_map(MatchSettings.Mode.TDM) == MapRegistry.GRAYBOX, "FFA/TDM default stays the existing graybox")
+	var standard_default := MapRegistry.FOUNDRY if MapRegistry.is_available(MapRegistry.get_entry(MapRegistry.FOUNDRY)) else MapRegistry.GRAYBOX
+	check(MapRegistry.default_map(MatchSettings.Mode.FFA) == standard_default and MapRegistry.default_map(MatchSettings.Mode.TDM) == standard_default, "FFA/TDM prefer production Foundry with graybox fallback")
 	var district_ready := ResourceLoader.exists("res://maps/ballistic_district.tscn", "PackedScene")
 	check(MapRegistry.default_map(MatchSettings.Mode.BALLISTIC) == (MapRegistry.BALLISTIC_DISTRICT if district_ready else MapRegistry.BALLISTIC_FIXTURE), "Ballistic default prefers Ballistic District, else the labeled fixture")
 	check(MapRegistry.is_available(MapRegistry.get_entry(MapRegistry.FREIGHT_DISTRICT)) == ResourceLoader.exists("res://maps/freight_district.tscn", "PackedScene"), "Freight District availability is detected, not preloaded")
 	check(MapRegistry.supports(MapRegistry.FREIGHT_DISTRICT, MatchSettings.Mode.FFA) and MapRegistry.supports(MapRegistry.FREIGHT_DISTRICT, MatchSettings.Mode.TDM) and not MapRegistry.supports(MapRegistry.FREIGHT_DISTRICT, MatchSettings.Mode.BALLISTIC), "Freight District registered for FFA/TDM")
 	check(MapRegistry.supports(MapRegistry.BALLISTIC_DISTRICT, MatchSettings.Mode.BALLISTIC) and not MapRegistry.supports(MapRegistry.BALLISTIC_DISTRICT, MatchSettings.Mode.FFA), "Ballistic District registered for Ballistic only")
-	check(MapRegistry.resolve(MapRegistry.BALLISTIC_FIXTURE, MatchSettings.Mode.FFA) == MapRegistry.GRAYBOX, "Incompatible map selection falls back to the mode default")
+	check(MapRegistry.resolve(MapRegistry.BALLISTIC_FIXTURE, MatchSettings.Mode.FFA) == standard_default, "Incompatible map selection falls back to the mode default")
 	if not district_ready:
 		check(MapRegistry.resolve(MapRegistry.BALLISTIC_DISTRICT, MatchSettings.Mode.BALLISTIC) == MapRegistry.BALLISTIC_FIXTURE, "Unavailable production map falls back to the fixture")
 

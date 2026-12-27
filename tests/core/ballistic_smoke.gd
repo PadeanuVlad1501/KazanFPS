@@ -2,7 +2,7 @@ extends SceneTree
 ## Asynchronous Ballistic integration smoke (separate from the synchronous runner).
 ## godot --headless --path . --script res://tests/core/ballistic_smoke.gd
 ## Drives the production lobby/match/viewports with four simulated controllers on
-## the labeled Ballistic test fixture (production Ballistic District not merged).
+## the labeled Ballistic test fixture (deterministic geometry for abilities).
 var failures: Array[String] = []
 var count: int = 0
 var game: KazanLocalGame
@@ -399,7 +399,7 @@ func _run() -> void:
 		_check(game.start_match(), "Mode %d starts after Ballistic" % mode)
 		await _frames(4)
 		var local := game.match_node
-		var leak := local is BallisticMatch or local.combat.npcs != null or not (local.arena is GrayboxArena)
+		var leak := local is BallisticMatch or local.combat.npcs != null or not (local.arena is FoundryArena)
 		for id in local.players:
 			leak = leak or local.players[id].abilities != null
 		_press(10, JOY_BUTTON_LEFT_SHOULDER)

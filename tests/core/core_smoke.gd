@@ -43,6 +43,7 @@ func _run() -> void:
 	var game := (load("res://ui/local_game.tscn") as PackedScene).instantiate() as KazanLocalGame
 	root.add_child(game)
 	await process_frame
+	game.settings.use_graybox_fixture = true # Keep the existing graybox-specific geometry assertions.
 	game.settings.kill_limit = 5
 	game.settings.respawn_delay = 1.0
 	_check(game.join_device(10) == 1 and game.join_device(11) == 2, "Two simulated devices join lobby")

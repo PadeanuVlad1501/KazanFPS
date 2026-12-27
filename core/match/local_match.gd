@@ -56,9 +56,10 @@ func initialize(registry: DeviceRegistry, teams: Dictionary[int, int], loadouts:
 	_setup_audio_listener()
 	return true
 
-## Map selection goes through MapRegistry (graybox by default for FFA/TDM).
+## MapRegistry provides production defaults; core tests may explicitly request graybox.
 func _create_arena(settings: MatchSettings) -> MatchArena:
-	return MapRegistry.create_arena(settings.map_id, settings.mode)
+	var map_id := MapRegistry.GRAYBOX if settings.use_graybox_fixture and settings.mode != MatchSettings.Mode.BALLISTIC else settings.map_id
+	return MapRegistry.create_arena(map_id, settings.mode)
 
 ## Whether combat damage should be accepted (used when resuming from pause).
 func damage_window_open() -> bool:
@@ -124,6 +125,13 @@ func choose_spawn(player: KazanPlayer) -> int:
 	return best_index
 
 func _spawn_clear(player: KazanPlayer, point: Vector3) -> bool:
+	# A marker needs a nearby walkable support surface as well as standing
+	# capsule clearance. Reject a misplaced/floating candidate on either map.
+	var space := get_world_3d().direct_space_state
+	var floor_query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * .25, point - Vector3.UP * .30, 1)
+	var floor_hit := space.intersect_ray(floor_query)
+	if floor_hit.is_empty() or (floor_hit["normal"] as Vector3).y < cos(deg_to_rad(30.0)):
+		return false
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = KazanPlayer.RADIUS
 	capsule.height = KazanPlayer.STAND_HEIGHT - 0.02
@@ -132,7 +140,7 @@ func _spawn_clear(player: KazanPlayer, point: Vector3) -> bool:
 	query.transform = Transform3D(Basis.IDENTITY, point + Vector3.UP * (KazanPlayer.STAND_HEIGHT / 2.0))
 	query.collision_mask = 3
 	query.exclude = [player.get_rid()]
-	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	return space.intersect_shape(query, 1).is_empty()
 
 func _on_death(victim_id: int, source_id: int, _weapon_id: StringName) -> void:
 	if not rules.active:
