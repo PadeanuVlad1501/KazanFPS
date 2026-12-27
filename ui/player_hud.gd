@@ -91,7 +91,7 @@ func refresh(rules: MatchRules) -> void:
 		_damage_amount += hp.damage_taken_total - _previous_damage
 		_damage_left = 0.42
 	_previous_damage = hp.damage_taken_total
-	_active = rules.active and hp.alive
+	_active = rules.active and hp.alive and not hp.downed
 	top.text = "P%d  •  %d HP" % [player.slot_id, ceili(hp.base_hp)]
 	if hp.bonus_capacity > 0:
 		top.text += "  +%d" % ceili(hp.bonus_hp)
@@ -117,7 +117,12 @@ func refresh(rules: MatchRules) -> void:
 		elif bool(state["ads"]):
 			detail = ("ADS  •  " + detail) if not detail.is_empty() else "ADS"
 		bottom.text = "%s  //  %s\n%s%s" % [String(state["weapon_id"]).to_upper(), ammo, cooldown, ("  •  " + detail) if not detail.is_empty() else ""]
-	center.text = "RESPAWN IN %d" % ceili(player.death_left) if not hp.alive and rules.active else ""
+	# BallisticHud owns round score, elimination and self-revive banners.
+	if rules.settings.mode == MatchSettings.Mode.BALLISTIC:
+		right.text = ""
+		center.text = ""
+	else:
+		center.text = "RESPAWN IN %d" % ceili(player.death_left) if not hp.alive and rules.active else ""
 	kill_notice.text = ("ELIMINATION" if _kills == 1 else "%d ELIMINATIONS" % _kills) if _kill_left > 0.0 and rules.active else ""
 	damage_notice.text = "−%d HP" % ceili(_damage_amount) if _damage_left > 0.0 and _active else ""
 	queue_redraw()
@@ -130,7 +135,8 @@ func _draw() -> void:
 	var rx := minf(175.0, size.x * 0.45)
 	draw_rect(Rect2(8, 8, hx, 65), PANEL)
 	draw_rect(Rect2(8, 8, 4, 65), player.player_color)
-	draw_rect(Rect2(size.x - rx - 8, 8, rx, 68), PANEL)
+	if not right.text.is_empty():
+		draw_rect(Rect2(size.x - rx - 8, 8, rx, 68), PANEL)
 	draw_rect(Rect2(8, size.y - 76, minf(size.x - 16, 368), 68), PANEL)
 	draw_rect(Rect2(8, size.y - 76, 4, 68), player.player_color)
 	var bar_width := maxf(0.0, hx - 20)

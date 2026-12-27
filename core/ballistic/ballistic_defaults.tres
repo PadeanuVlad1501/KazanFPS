@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BallisticSettings" format=3]
+
+[ext_resource type="Script" path="res://core/ballistic/ballistic_settings.gd" id="1_h1ppu"]
+
+[resource]
+script = ExtResource("1_h1ppu")
+rounds_to_win = 5
+max_rounds = 13
+buy_time = 25.0
+combat_time = 150.0
+round_end_time = 5.0
+start_credits = 1000
+round_stipend = 500
+win_bonus = 150
+player_kill_reward = 250
+neutral_kill_reward = 100
+bounty_bonus = 300
+starter_weapon_slot = 2
+weapon_prices = Dictionary[int, int]({
+1: 650,
+2: 0,
+3: 550,
+4: 800
+})
+bounty_reveal_interval = 0.0
+bounty_reveal_duration = 3.0
+regeneration_enabled = false
+regeneration_delay = 5.0
+regeneration_rate = 15.0
+leash_to_buy_zone = true
+fallback_leash_radius = 6.0
+npc_count = 4
+npc_health = 60.0
+npc_damage = 12.0
+npc_attack_range = 26.0
+npc_aggro_range = 18.0
+npc_telegraph_time = 0.8
+npc_attack_cooldown = 1.8
+npc_move_speed = 4.5
+npc_think_rate = 6.0
+npc_think_budget = 2
+npc_leash_margin = 4.0

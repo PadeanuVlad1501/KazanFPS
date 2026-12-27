@@ -98,6 +98,16 @@ func _start_reload() -> bool:
 	return true
 
 
+## Optional duck-typed hook used by the Ballistic kill-reload passive (proposed,
+## not part of the frozen WeaponBase contract). Shortens only a reload already
+## in progress; returns false (no effect) otherwise.
+func scale_active_reload(factor: float) -> bool:
+	if reload_remaining <= 0.0 or not is_finite(factor) or factor <= 0.0 or factor >= 1.0:
+		return false
+	reload_remaining *= factor
+	return true
+
+
 func _set_ads(enable: bool) -> void:
 	if ads == enable:
 		return

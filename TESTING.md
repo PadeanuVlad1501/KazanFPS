@@ -1,10 +1,14 @@
 # Testing and acceptance
 
-Core now includes the bootstrap and core gameplay synchronous suites, plus an asynchronous shared-world integration smoke test. Physical devices, production arsenal, The Foundry and Windows rendering/export remain unverified. Use the same pinned Godot binary/version on both machines. From repository root (PowerShell; Godot executable available as godot or set its full path):
+The integrated project includes the synchronous gameplay, arsenal, Ballistic and map suites plus asynchronous shared-world and production-map tests. Physical devices, audible speaker output, target GPU performance and Windows rendering/export remain unverified. Use the same pinned Godot binary/version on both machines. From repository root (PowerShell; Godot executable available as godot or set its full path):
 
     godot --headless --path . --editor --import
     godot --headless --path . --script res://tests/run_all.gd
     godot --headless --path . --script res://tests/core/core_smoke.gd
+    godot --headless --path . --script res://tests/core/ballistic_smoke.gd
+    godot --headless --path . --script res://tests/core/run_production_maps_smoke.gd
+
+Ballistic: `tests/core/test_ballistic.gd` (synchronous, discovered by the runner) covers the ledger, bounty, round state machine, shop validation, ability state, self-revive health, ability input routing and map registration; `ballistic_smoke.gd` (asynchronous, run separately) drives a full four-controller Ballistic match on the labeled test fixture. See [docs/ballistic.md](docs/ballistic.md).
 
 Headless runner discovers non-recursive `test_*.gd` scripts in `tests/core/`, `tests/weapons/`, and `tests/integration/`. Each suite extends RefCounted and implements `run(tree: SceneTree) -> Dictionary` returning `{"checks": int, "failures": Array[String]}` (a plain array of messages is also accepted). Keep checks synchronous for this runner. It prints each suite and returns nonzero on failure or invalid/empty runner results. Missing suites during bootstrap are explicitly reported rather than silently pretending to be tested. If installed executable is named differently, replace godot with the actual path; use the standard editor, not export template. Test scene can be opened in Godot/F6; run lobby with F5. Add stable test fixtures and mock input/physics/damage sinks via contract; avoid extra plugins until needed. Test math/state in isolation plus full player/map integration. Headless doesn't prove GPU rendering or real gamepad mappings. `core_smoke.gd` creates the actual lobby and match scene, feeds isolated simulated controller events, checks actual Godot ray queries and shared world render layout, runs timed respawns and completes FFA and TDM. It is intentionally outside the synchronous suite discovery pattern. See CORE_GAMEPLAY.md for verified current results.
 
@@ -42,3 +46,21 @@ Record Windows/Godot version, CPU/GPU, controller connection method, frame rate 
 - Physical two-controller full-match acceptance passed; four-controller support remains unverified until actual hardware test (record limitation if unavailable).
 - No known core crashes, duplicate inputs, weapon modifier exploits, game-breaking collision or scoring bugs.
 - Windows export opens/run tested on target machine before describing it as playable release. All asset licenses documented. User approves playability and tuning.
+
+## Integrated sprint regression (Godot 4.8 stable, Linux headless)
+
+| Check | Passed |
+|---|---:|
+| run_all.gd (six suites) | 856 |
+| core_smoke.gd | 44 |
+| ballistic_smoke.gd (fixture) | 115 |
+| run_movement_smoke.gd | 19 |
+| run_presentation_smoke.gd | 26 |
+| run_sandbox_smoke.gd | 7 |
+| tests/weapons/run_physics.gd | 12 |
+| run_foundry_physics.gd | 188 |
+| run_large_maps_physics.gd | 124 |
+| run_production_maps_smoke.gd | 26 |
+| **Total** | **1417** |
+
+Zero failed checks; editor import and lobby smoke launch exited successfully. The production integration uses original repository assets; the eight documentation-only screenshots were omitted from the local test snapshot and remain unchanged in GitHub. All gameplay files/audio sources were verified by Git blob hash before the merge. Physical controllers and actual speaker output were not tested.

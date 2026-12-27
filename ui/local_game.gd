@@ -11,6 +11,7 @@ var views: SplitScreenViews
 var lobby: PanelContainer
 var roster: Label
 var mode_choice: OptionButton
+var map_choice: OptionButton
 var kill_choice: SpinBox
 var respawn_choice: SpinBox
 var time_choice: SpinBox
@@ -43,8 +44,8 @@ func _build_lobby() -> void:
 	lobby.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	lobby.offset_left = -335
 	lobby.offset_right = 335
-	lobby.offset_top = -335
-	lobby.offset_bottom = 335
+	lobby.offset_top = -355
+	lobby.offset_bottom = 355
 	add_child(lobby)
 	var margin := MarginContainer.new()
 	for edge in ["left", "right", "top", "bottom"]:
@@ -64,13 +65,18 @@ func _build_lobby() -> void:
 	mode_choice = OptionButton.new()
 	mode_choice.add_item("Free-for-all", MatchSettings.Mode.FFA)
 	mode_choice.add_item("Team Deathmatch", MatchSettings.Mode.TDM)
+	mode_choice.add_item("Ballistic (2v2 rounds)", MatchSettings.Mode.BALLISTIC)
 	mode_choice.select(settings.mode)
 	_field(box, "Mode", mode_choice)
 	mode_choice.item_selected.connect(func(index: int):
-		settings.mode = index as MatchSettings.Mode
-		_default_teams()
-		_refresh_lobby()
+		_set_mode(index as MatchSettings.Mode)
 	)
+	map_choice = OptionButton.new()
+	_field(box, "Map", map_choice)
+	map_choice.item_selected.connect(func(index: int):
+		settings.map_id = StringName(map_choice.get_item_metadata(index))
+	)
+	_refresh_maps()
 	kill_choice = SpinBox.new()
 	kill_choice.min_value = 5
 	kill_choice.max_value = 100
@@ -123,6 +129,30 @@ func _build_lobby() -> void:
 	start_button.text = "Start match"
 	start_button.pressed.connect(start_match)
 	box.add_child(start_button)
+
+func _set_mode(mode: MatchSettings.Mode) -> void:
+	settings.mode = mode
+	if mode_choice != null:
+		mode_choice.select(mode)
+	_refresh_maps()
+	_default_teams()
+	_refresh_lobby()
+
+## Registered maps for the current mode; unavailable production maps are shown disabled.
+func _refresh_maps() -> void:
+	if map_choice == null:
+		return
+	map_choice.clear()
+	var selected := MapRegistry.resolve(settings.map_id, settings.mode)
+	for entry in MapRegistry.maps_for_mode(settings.mode):
+		var available := MapRegistry.is_available(entry)
+		map_choice.add_item(String(entry["name"]) + ("" if available else "  (unavailable: map PR pending)"))
+		var index := map_choice.item_count - 1
+		map_choice.set_item_metadata(index, String(entry["id"]))
+		map_choice.set_item_disabled(index, not available)
+		if entry["id"] == selected:
+			map_choice.select(index)
+	settings.map_id = selected
 
 func _open_tuning() -> void:
 	if is_instance_valid(tuning_panel):
@@ -201,7 +231,7 @@ func _leave(slot: int) -> void:
 func _valid_match() -> bool:
 	if registry.slots.size() < 2 or not registry.all_connected():
 		return false
-	if settings.mode == MatchSettings.Mode.TDM:
+	if settings.is_team_mode():
 		if registry.slots.size() == 3:
 			return false
 		var one := 0
@@ -235,7 +265,7 @@ func _refresh_lobby() -> void:
 		choice.item_selected.connect(func(index: int): loadouts[slot] = index + 1)
 		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(choice)
-		if settings.mode == MatchSettings.Mode.TDM:
+		if settings.is_team_mode():
 			var team := Button.new()
 			team.text = "Team %d" % teams[slot]
 			team.pressed.connect(func():
@@ -249,12 +279,14 @@ func _refresh_lobby() -> void:
 		row.add_child(leave)
 		row_box.add_child(row)
 	start_button.disabled = not _valid_match()
-	roster.text = message if _valid_match() else "Join 2–4 people. TDM requires balanced teams of 1 or 2."
+	roster.text = message if _valid_match() else "Join 2–4 people. TDM and Ballistic require balanced teams of 1 or 2."
+	if settings.mode == MatchSettings.Mode.BALLISTIC and _valid_match():
+		roster.text = "Ballistic: rounds, credits, bounties, abilities and neutral sentries. Everyone starts with Last Stand; buy in the buy phase. Map: %s" % MapRegistry.display_name(settings.map_id)
 
 func start_match() -> bool:
 	if is_instance_valid(match_node) or not _valid_match():
 		return false
-	match_node = LocalMatch.new()
+	match_node = BallisticMatch.new() if settings.mode == MatchSettings.Mode.BALLISTIC else LocalMatch.new()
 	match_node.movement = movement.duplicate() as MovementSettings
 	match_node.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(match_node)
@@ -369,12 +401,10 @@ func _lobby_button(button: InputEventJoypadButton, slot: int) -> void:
 		JOY_BUTTON_DPAD_DOWN: loadouts[slot] = 3
 		JOY_BUTTON_DPAD_LEFT: loadouts[slot] = 4
 		JOY_BUTTON_X:
-			if settings.mode == MatchSettings.Mode.TDM: teams[slot] = 3 - teams[slot]
+			if settings.is_team_mode(): teams[slot] = 3 - teams[slot]
 		JOY_BUTTON_Y:
 			if slot == _owner_slot():
-				settings.mode = MatchSettings.Mode.TDM if settings.mode == MatchSettings.Mode.FFA else MatchSettings.Mode.FFA
-				mode_choice.select(settings.mode)
-				_default_teams()
+				_set_mode(((settings.mode + 1) % 3) as MatchSettings.Mode)
 		JOY_BUTTON_LEFT_SHOULDER:
 			if slot == _owner_slot(): kill_choice.value = maxf(5, kill_choice.value - 5)
 		JOY_BUTTON_RIGHT_SHOULDER:
@@ -460,7 +490,7 @@ func _resume() -> void:
 	for slot in registry.slot_ids():
 		match_node.players[slot].input.rebind(registry.get_device(slot))
 	match_node.flush_actions()
-	match_node.combat.accepting_damage = match_node.rules.active
+	match_node.combat.accepting_damage = match_node.damage_window_open()
 	in_pause = false
 	get_tree().paused = false
 	if is_instance_valid(overlay):
@@ -475,6 +505,17 @@ func _on_finished(winner: int) -> void:
 	for slot in match_node.rules.scores:
 		lines.append("P%d: %d kills" % [slot, match_node.rules.scores[slot]])
 	var label := "Team %d wins" % winner if settings.mode == MatchSettings.Mode.TDM else "Player %d wins" % winner
+	if match_node is BallisticMatch:
+		var ballistic := match_node as BallisticMatch
+		var wins := ballistic.round_rules.team_wins
+		lines.clear()
+		for slot in ballistic.players:
+			lines.append("P%d: $%d" % [slot, ballistic.economy.get_credits(slot)])
+		label = ("Team %d wins Ballistic %d–%d" % [winner, wins[winner], wins[3 - winner]]) if winner > 0 else ("Ballistic draw %d–%d" % [wins[1], wins[2]])
+		overlay_label.text = label + "\n" + "   ·   ".join(lines)
+		resume_button.hide()
+		_get_capture()
+		return
 	overlay_label.text = label + "\n" + "   ·   ".join(lines)
 	if settings.mode == MatchSettings.Mode.TDM:
 		overlay_label.text += "\nTeam 1: %d  ·  Team 2: %d" % [match_node.rules.team_scores[1], match_node.rules.team_scores[2]]

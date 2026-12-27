@@ -22,6 +22,8 @@ var slide_direction: Vector3 = Vector3.ZERO
 var death_left: float = 0.0
 var hit_marker_left: float = 0.0
 var sim_enabled: bool = true
+## Ballistic-only runtime ability state; null in FFA/TDM (no behavior change).
+var abilities: PlayerAbilities = null
 var _initialized: bool = false
 const STAND_HEIGHT: float = 1.8
 const CROUCH_HEIGHT: float = 1.1
@@ -52,6 +54,8 @@ func _ready() -> void:
 	health.player_id = slot_id
 	add_child(health)
 	health.died.connect(_on_died)
+	health.went_down.connect(_on_downed)
+	health.revived.connect(_on_revived)
 	inventory.weapon_changed.connect(_on_weapon_changed)
 
 func initialize(ctx: WeaponContext, initial_slot: int, placeholders: bool, protection: float) -> void:
@@ -69,12 +73,35 @@ func _on_weapon_changed(_slot: int, new_mods: WeaponModifiers) -> void:
 func _on_died(victim: int, source: int, weapon: StringName) -> void:
 	velocity = Vector3.ZERO
 	hit_marker_left = 0.0
+	if abilities != null:
+		abilities.cancel_transient()
 	inventory.on_death()
 	visual.visible = false
+	visual.rotation = Vector3.ZERO
 	collider.set_deferred("disabled", true)
 	if input != null:
 		input.flush()
 	died.emit(victim, source, weapon)
+
+## Ballistic self-revive: vulnerable, immobile and unable to attack.
+func _on_downed(_victim: int, _source: int, _weapon: StringName) -> void:
+	velocity = Vector3(0.0, minf(velocity.y, 0.0), 0.0)
+	if abilities != null:
+		abilities.cancel_transient()
+	flush_actions()
+	slide_left = 0.0
+	crouched = true
+	_set_height(CROUCH_HEIGHT)
+	visual.rotation.x = deg_to_rad(-55.0)
+
+func _on_revived(_victim: int) -> void:
+	visual.rotation = Vector3.ZERO
+	visual.reset_pose()
+	if _can_stand():
+		crouched = false
+		_set_height(STAND_HEIGHT)
+	if input != null:
+		input.flush()
 
 func respawn(at: Transform3D, protection: float) -> void:
 	global_transform = at
@@ -87,6 +114,7 @@ func respawn(at: Transform3D, protection: float) -> void:
 	ads_fov = 75.0
 	hit_marker_left = 0.0
 	visual.visible = true
+	visual.rotation = Vector3.ZERO
 	visual.reset_pose()
 	collider.set_deferred("disabled", false)
 	inventory.reset_for_spawn()
@@ -135,6 +163,14 @@ func _physics_process(delta: float) -> void:
 	if not health.alive:
 		return
 	var frame := input.sample(delta) if input != null else InputFrame.new()
+	var extras := input.sample_extras() if input != null else AbilityInputFrame.new()
+	if abilities != null:
+		abilities.tick(delta)
+		if not health.downed:
+			abilities.handle_input(frame, extras)
+	if health.downed:
+		_downed_step(frame, delta)
+		return
 	var look := frame.look
 	if input != null and input.device >= 0 and aim_assist_query.is_valid() and not look.is_zero_approx():
 		look *= float(aim_assist_query.call(self, settings.aim_assist))
@@ -142,6 +178,8 @@ func _physics_process(delta: float) -> void:
 	aim.rotation.x = clampf(aim.rotation.x - deg_to_rad(look.y * settings.pitch_rate * delta), deg_to_rad(-85), deg_to_rad(85))
 	var sprint_speed := _speed(mods.sprint_speed_override, settings.sprint_speed)
 	var grounded := is_on_floor()
+	if grounded and abilities != null:
+		abilities.on_grounded()
 	slide_lock = maxf(0.0, slide_lock - delta)
 	if frame.crouch_pressed:
 		if not crouched:
@@ -183,6 +221,8 @@ func _physics_process(delta: float) -> void:
 		var braking := desired.is_zero_approx() or horizontal.dot(desired) < 0.0
 		acceleration = (settings.braking if braking else settings.acceleration) * response_scale
 	horizontal = horizontal.move_toward(desired, acceleration * delta)
+	if abilities != null:
+		horizontal = abilities.shape_horizontal(horizontal, desired)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	if grounded:
@@ -190,11 +230,32 @@ func _physics_process(delta: float) -> void:
 			velocity.y = settings.jump_speed
 		else:
 			velocity.y = -0.1
+	elif abilities != null and frame.jump_pressed and abilities.try_air_jump(settings.jump_speed):
+		pass
 	else:
-		velocity.y -= settings.gravity * delta
+		velocity.y -= settings.gravity * delta * (abilities.gravity_scale() if abilities != null else 1.0)
+	var before := global_position
+	if abilities != null:
+		abilities.finalize_velocity(delta)
 	move_and_slide()
+	if abilities != null:
+		abilities.after_move(frame, delta, before)
 	visual.animate(delta, global_basis.inverse() * velocity, is_on_floor(), crouched, slide_left > 0.0, _speed(mods.walk_speed_override, settings.walk_speed))
 	if global_position.y < -10.0:
 		health.environmental_death()
 		return
-	inventory.process_frame(frame, delta)
+	if abilities == null:
+		inventory.process_frame(frame, delta)
+	else:
+		inventory.process_frame(abilities.filter_weapon_frame(frame), delta)
+		abilities.after_weapon_step()
+
+func _downed_step(frame: InputFrame, delta: float) -> void:
+	# Look only; no movement, weapons or abilities while the revive channels.
+	rotate_y(deg_to_rad(-frame.look.x * settings.yaw_rate * delta))
+	velocity.x = 0.0
+	velocity.z = 0.0
+	velocity.y = -0.1 if is_on_floor() else velocity.y - settings.gravity * delta
+	move_and_slide()
+	if global_position.y < -10.0:
+		health.environmental_death()

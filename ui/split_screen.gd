@@ -3,6 +3,7 @@ extends Control
 ## Each SubViewport renders one shared authoritative World3D.
 var cameras: Dictionary[int, Camera3D] = {}
 var huds: Dictionary[int, PlayerHud] = {}
+var ballistic_huds: Dictionary[int, BallisticHud] = {}
 var game_match: LocalMatch
 var render_shrink: int = 2
 var split_vertical: bool = false
@@ -77,6 +78,13 @@ func _create_tile(row: HBoxContainer, slot: int) -> void:
 	hud.player = game_match.players[slot]
 	tile.add_child(hud)
 	huds[slot] = hud
+	if game_match is BallisticMatch:
+		var overlay := BallisticHud.new()
+		overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		overlay.game_match = game_match as BallisticMatch
+		overlay.slot = slot
+		tile.add_child(overlay)
+		ballistic_huds[slot] = overlay
 
 func _process(_delta: float) -> void:
 	_update_views()
@@ -86,6 +94,8 @@ func _update_views() -> void:
 		return
 	for slot in cameras:
 		var player := game_match.players[slot]
-		cameras[slot].global_transform = player.aim.global_transform
+		cameras[slot].global_transform = game_match.view_transform(slot)
 		cameras[slot].fov = player.ads_fov
 		huds[slot].refresh(game_match.rules)
+		if ballistic_huds.has(slot):
+			ballistic_huds[slot].refresh()
