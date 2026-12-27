@@ -12,6 +12,8 @@ var bonus_hp: float = 0.0
 var bonus_capacity: float = 0.0
 var alive: bool = true
 var damage_age: float = 0.0
+# Monotonic actual damage for presentation; not affected by heal or modifier removal.
+var damage_taken_total: float = 0.0
 var protection_remaining: float = 0.0
 var poison_remaining: float = 0.0
 var poison_dps: float = 0.0
@@ -53,9 +55,11 @@ func receive(hit: DamageEvent) -> bool:
 func _apply(amount: float, source_id: int, weapon_id: StringName) -> void:
 	if not alive:
 		return
+	var before := base_hp + bonus_hp
 	var from_bonus := minf(bonus_hp, amount)
 	bonus_hp -= from_bonus
 	base_hp = maxf(0.0, base_hp - (amount - from_bonus))
+	damage_taken_total += maxf(0.0, before - base_hp - bonus_hp)
 	damage_age = 0.0
 	health_changed.emit(base_hp, bonus_hp)
 	if base_hp <= 0.0:

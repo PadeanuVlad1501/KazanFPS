@@ -9,7 +9,7 @@ var settings: MovementSettings = MovementSettings.new()
 var health: HealthComponent
 var inventory: WeaponInventory
 var aim: Node3D
-var visual: Node3D
+var visual: KazanOperatorVisual
 var collider: CollisionShape3D
 var capsule: CapsuleShape3D
 var mods := WeaponModifiers.new()
@@ -38,10 +38,10 @@ func _ready() -> void:
 	collider.shape = capsule
 	collider.position.y = STAND_HEIGHT * 0.5
 	add_child(collider)
-	visual = Node3D.new()
+	visual = KazanOperatorVisual.new()
 	visual.name = "BodyVisual"
 	add_child(visual)
-	_build_body()
+	visual.build(player_color, slot_id)
 	aim = Node3D.new()
 	aim.name = "AimPivot"
 	aim.position.y = 1.6
@@ -53,30 +53,6 @@ func _ready() -> void:
 	add_child(health)
 	health.died.connect(_on_died)
 	inventory.weapon_changed.connect(_on_weapon_changed)
-
-func _build_body() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = player_color
-	material.roughness = 1.0
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.14, 0.17, 0.19)
-	dark.roughness = 1.0
-	_piece(Vector3(0, 1.1, 0), Vector3(0.64, 0.66, 0.4), material)
-	_piece(Vector3(0, 1.6, 0), Vector3(0.4, 0.36, 0.4), dark)
-	_piece(Vector3(-0.2, 0.42, 0), Vector3(0.25, 0.77, 0.33), dark)
-	_piece(Vector3(0.2, 0.42, 0), Vector3(0.25, 0.77, 0.33), dark)
-	_piece(Vector3(-0.43, 1.05, 0), Vector3(0.18, 0.6, 0.25), material)
-	_piece(Vector3(0.43, 1.05, 0), Vector3(0.18, 0.6, 0.25), material)
-
-func _piece(at: Vector3, size: Vector3, material: Material) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	box.material = material
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = box
-	mesh.position = at
-	mesh.layers = 1 << slot_id
-	visual.add_child(mesh)
 
 func initialize(ctx: WeaponContext, initial_slot: int, placeholders: bool, protection: float) -> void:
 	inventory.initialize(ctx, initial_slot, placeholders)
@@ -111,6 +87,7 @@ func respawn(at: Transform3D, protection: float) -> void:
 	ads_fov = 75.0
 	hit_marker_left = 0.0
 	visual.visible = true
+	visual.reset_pose()
 	collider.set_deferred("disabled", false)
 	inventory.reset_for_spawn()
 	mods = inventory.get_modifiers()
@@ -216,6 +193,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= settings.gravity * delta
 	move_and_slide()
+	visual.animate(delta, global_basis.inverse() * velocity, is_on_floor(), crouched, slide_left > 0.0, _speed(mods.walk_speed_override, settings.walk_speed))
 	if global_position.y < -10.0:
 		health.environmental_death()
 		return
