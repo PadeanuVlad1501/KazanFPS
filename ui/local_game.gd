@@ -18,6 +18,7 @@ var time_choice: SpinBox
 var start_button: Button
 var render_choice: OptionButton
 var placeholder_check: CheckButton
+var brainrot_check: CheckButton
 var vertical_check: CheckButton
 var tuning_panel: PanelContainer
 var row_box: VBoxContainer
@@ -111,6 +112,11 @@ func _build_lobby() -> void:
 	vertical_check = CheckButton.new()
 	vertical_check.text = "Vertical split (2P)"
 	options.add_child(vertical_check)
+	brainrot_check = CheckButton.new()
+	brainrot_check.text = "Brainrot effects"
+	brainrot_check.button_pressed = settings.brainrot_effects
+	brainrot_check.toggled.connect(func(on: bool): settings.brainrot_effects = on)
+	options.add_child(brainrot_check)
 	var tuning := Button.new()
 	tuning.text = "Input tuning"
 	tuning.pressed.connect(_open_tuning)

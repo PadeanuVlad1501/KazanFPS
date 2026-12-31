@@ -85,6 +85,12 @@ func _create_tile(row: HBoxContainer, slot: int) -> void:
 		overlay.slot = slot
 		tile.add_child(overlay)
 		ballistic_huds[slot] = overlay
+	if game_match.rules.settings.brainrot_effects:
+		var brainrot := ReaperBrainrotHud.new()
+		brainrot.name = "ReaperBrainrotHud"
+		brainrot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tile.add_child(brainrot)
+		brainrot.bind_inventory(hud.player.inventory)
 
 func _process(_delta: float) -> void:
 	_update_views()
