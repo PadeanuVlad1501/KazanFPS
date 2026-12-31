@@ -1,6 +1,8 @@
 class_name WeaponInventory
 extends Node3D
 signal weapon_changed(slot: int, modifiers: WeaponModifiers)
+signal weapon_equipped(weapon_id: StringName)
+signal weapon_unequipped_on_death(weapon_id: StringName)
 const SWITCH_COOLDOWN: float = 60.0
 var weapons: Dictionary[int, WeaponBase] = {}
 var active_slot: int = 0
@@ -23,8 +25,7 @@ func initialize(ctx: WeaponContext, initial_slot: int, use_placeholders: bool) -
 			add_child(weapon)
 	active_slot = clampi(initial_slot, 1, 4)
 	switch_remaining = 0.0
-	if get_active() != null:
-		get_active().equip(context)
+	_equip_active()
 
 func get_active() -> WeaponBase:
 	return weapons.get(active_slot)
@@ -43,7 +44,7 @@ func try_switch(slot: int) -> bool:
 		old.unequip()
 	active_slot = slot
 	switch_remaining = SWITCH_COOLDOWN
-	get_active().equip(context)
+	_equip_active()
 	weapon_changed.emit(active_slot, get_modifiers())
 	return true
 
@@ -58,7 +59,7 @@ func force_equip(slot: int) -> bool:
 	if old != null:
 		old.unequip()
 	active_slot = slot
-	get_active().equip(context)
+	_equip_active()
 	weapon_changed.emit(active_slot, get_modifiers())
 	return true
 
@@ -81,11 +82,19 @@ func cancel_actions() -> void:
 func on_death() -> void:
 	var weapon := get_active()
 	if weapon != null:
+		var was_equipped := weapon.equipped
 		weapon.unequip()
+		if was_equipped:
+			weapon_unequipped_on_death.emit(weapon.weapon_id)
 
 func reset_for_spawn() -> void:
 	for weapon in weapons.values():
 		weapon.reset_for_spawn()
+	_equip_active()
+
+func _equip_active() -> void:
 	var active := get_active()
 	if active != null:
 		active.equip(context)
+		if active.equipped:
+			weapon_equipped.emit(active.weapon_id)
