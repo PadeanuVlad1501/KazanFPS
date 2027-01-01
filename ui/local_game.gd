@@ -20,6 +20,7 @@ var render_choice: OptionButton
 var placeholder_check: CheckButton
 var vertical_check: CheckButton
 var tuning_panel: PanelContainer
+var audio_settings: GameAudioSettings
 var row_box: VBoxContainer
 var overlay: PanelContainer
 var overlay_label: Label
@@ -115,6 +116,7 @@ func _build_lobby() -> void:
 	tuning.text = "Input tuning"
 	tuning.pressed.connect(_open_tuning)
 	options.add_child(tuning)
+	options.add_child(_audio_button())
 	box.add_child(options)
 	var kb := Button.new()
 	kb.text = "Join keyboard and mouse"
@@ -194,6 +196,18 @@ func _tuning_field(box: VBoxContainer, title: String, property: String, low: flo
 	item.value = float(movement.get(property))
 	item.value_changed.connect(func(value: float): movement.set(property, value))
 	_field(box, title, item)
+
+func _audio_button() -> Button:
+	var button := Button.new()
+	button.text = "Audio settings"
+	button.pressed.connect(_open_audio_settings)
+	return button
+
+func _open_audio_settings() -> void:
+	if not is_instance_valid(audio_settings):
+		audio_settings = GameAudioSettings.new()
+		add_child(audio_settings)
+	audio_settings.popup_centered()
 
 func _field(parent: VBoxContainer, title: String, item: Control) -> void:
 	var row := HBoxContainer.new()
@@ -462,6 +476,7 @@ func _build_overlay() -> void:
 	resume_button.text = "Resume (Options)"
 	resume_button.pressed.connect(_resume)
 	box.add_child(resume_button)
+	box.add_child(_audio_button())
 	rematch_button = Button.new()
 	rematch_button.text = "Rematch (Cross)"
 	rematch_button.pressed.connect(_rematch)
