@@ -199,7 +199,7 @@ func _tuning_field(box: VBoxContainer, title: String, property: String, low: flo
 
 func _audio_button() -> Button:
 	var button := Button.new()
-	button.text = "Audio"
+	button.text = "Audio settings"
 	button.pressed.connect(_open_audio_settings)
 	return button
 
